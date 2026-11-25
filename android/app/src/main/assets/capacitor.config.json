@@ -1,0 +1,23 @@
+{
+	"appId": "com.yamscripts.app",
+	"appName": "YAM Scripts",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https",
+		"cleartext": true,
+		"allowNavigation": [
+			"*.run.app",
+			"wa.me",
+			"api.whatsapp.com",
+			"t.me",
+			"facebook.com",
+			"youtube.com"
+		]
+	},
+	"android": {
+		"backgroundColor": "#080d1a",
+		"allowMixedContent": true,
+		"captureInput": true,
+		"webContentsDebuggingEnabled": true
+	}
+}
