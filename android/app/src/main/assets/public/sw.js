@@ -134,6 +134,9 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png",
     "revision": null
   }, {
+    "url": "assets/aistudio/Screenshot_20261128-010027_4539bf35.png",
+    "revision": null
+  }, {
     "url": "assets/aistudio/Screenshot_20261128-004316_53941c4a.png",
     "revision": null
   }, {

@@ -127,7 +127,7 @@ public class MainActivity extends BridgeActivity {
                     pSettings.setDomStorageEnabled(true);
                     pSettings.setDatabaseEnabled(true);
                     pSettings.setJavaScriptCanOpenWindowsAutomatically(true);
-                    pSettings.setSupportMultipleWindows(true);
+                    pSettings.setSupportMultipleWindows(false);
                     String pCleanedUa = cleanMobileChromeUserAgent(pSettings.getUserAgentString());
                     if (pCleanedUa != null) {
                         pSettings.setUserAgentString(pCleanedUa);

@@ -6,6 +6,7 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   server: {
     androidScheme: 'https',
+    hostname: 'gen-lang-client-0484949351.web.app',
     cleartext: true,
     // To enable remote live updates from a public custom domain later, uncomment `url`:
     // url: 'https://your-public-domain.com',
