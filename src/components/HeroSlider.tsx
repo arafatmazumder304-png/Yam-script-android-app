@@ -108,7 +108,7 @@ export const HeroSlider: React.FC = () => {
               <div className="flex items-center gap-2 text-indigo-400 font-mono text-xs select-none">
                 <span>►►►►►</span>
                 <span className="text-white font-extrabold tracking-widest uppercase text-[11px] bg-indigo-600/30 px-2.5 py-0.5 rounded-full border border-indigo-500/30">
-                  {currentSlide.badge || 'VERIFIED CODEBASE'}
+                  {currentSlide.badge || 'NEW SEASON 2026'}
                 </span>
               </div>
 
@@ -135,7 +135,7 @@ export const HeroSlider: React.FC = () => {
 
                 <div className="flex items-center gap-1.5 text-xs text-indigo-300 font-mono">
                   <Bot className="w-4 h-4 text-cyan-400" />
-                  <span>২৪ ঘণ্টাই অটোমেটিক ডেলিভারি</span>
+                  <span>সারা দেশে ২৪-৪৮ ঘণ্টায় হোম ডেলিভারি</span>
                 </div>
               </div>
             </div>
@@ -149,11 +149,11 @@ export const HeroSlider: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
                     <span className="font-mono text-xs font-bold text-white uppercase tracking-wider">
-                      INSTANT ROBOT DELIVERY
+                      EXPRESS FASHION DELIVERY
                     </span>
                   </div>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-600/40 text-indigo-300">
-                    24/7 ACTIVE
+                    24/7 DISPATCH
                   </span>
                 </div>
 
@@ -163,17 +163,18 @@ export const HeroSlider: React.FC = () => {
                     src={currentSlide.imageUrl}
                     alt={currentSlide.title}
                     className="w-full h-full object-cover"
+                    referrerPolicy="no-referrer"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-80" />
                   <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[11px] font-mono text-slate-200">
                     <span className="text-cyan-400 font-bold">bKash · Nagad · Rocket</span>
-                    <span className="text-emerald-400">Zero Wait Time</span>
+                    <span className="text-emerald-400">7-Day Size Exchange</span>
                   </div>
                 </div>
 
                 {/* Subtext */}
                 <div className="text-center font-bold text-xs sm:text-sm text-indigo-200">
-                  আমাদের সাইট থেকে ২৪ ঘণ্টাই মিলবে প্রিমিয়াম সোর্স কোড ও অটোমেটিক লাইসেন্স কি
+                  ট্রেন্ডিং স্ট্রিটওয়্যার, কুর্তি, স্নিকার্স ও ঘড়ি — ১০০% অরিজিনাল কোয়ালিটি গ্যারান্টি
                 </div>
               </div>
             </div>
@@ -230,7 +231,7 @@ export const HeroSlider: React.FC = () => {
         
         {/* 1. SUPPORT: Telegram */}
         <a
-          href={settings.telegramUrl || 'https://t.me/yamscriptprovider'}
+          href={settings.telegramUrl || 'https://t.me/yamfashionstore'}
           target="_blank"
           rel="noreferrer"
           className="p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white shadow-md shadow-indigo-600/20 flex items-center gap-3 transition-all transform active:scale-95 group border border-indigo-400/20"
@@ -246,7 +247,7 @@ export const HeroSlider: React.FC = () => {
 
         {/* 2. GROUP: Join Community */}
         <a
-          href={settings.telegramUrl || 'https://t.me/yamscriptprovider'}
+          href={settings.telegramUrl || 'https://t.me/yamfashionstore'}
           target="_blank"
           rel="noreferrer"
           className="p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-700 hover:from-indigo-500 hover:to-purple-600 text-white shadow-md shadow-purple-600/20 flex items-center gap-3 transition-all transform active:scale-95 group border border-purple-400/20"

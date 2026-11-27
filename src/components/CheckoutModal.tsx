@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useStore } from '../context/StoreContext';
-import { PaymentMethod, Product } from '../types';
+import { PaymentMethod } from '../types';
 import { 
   X, 
   ShieldCheck, 
@@ -17,7 +17,9 @@ import {
 export const CheckoutModal: React.FC = () => {
   const { 
     checkoutItem, 
-    setCheckoutItem, 
+    setCheckoutItem,
+    checkoutOptions,
+    setCheckoutOptions,
     currentUser, 
     settings, 
     gateways, 
@@ -28,8 +30,10 @@ export const CheckoutModal: React.FC = () => {
 
   const [step, setStep] = useState<'info' | 'gateway_action' | 'verifying'>('info');
   const [name, setName] = useState(currentUser?.name || 'Arafat Mazumder');
-  const [email, setEmail] = useState(currentUser?.email || 'customer@yamscript.com');
+  const [email, setEmail] = useState(currentUser?.email || 'customer@yamfashion.com');
   const [phone, setPhone] = useState(currentUser?.phone || '01915985602');
+  const [selectedSize, setSelectedSize] = useState<string>('');
+  const [selectedVariation, setSelectedVariation] = useState<string>('');
   const [selectedGateway, setSelectedGateway] = useState<PaymentMethod>('bKash');
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<{ discount: number; message: string } | null>(null);
@@ -42,12 +46,37 @@ export const CheckoutModal: React.FC = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [verificationProgress, setVerificationProgress] = useState(0);
 
+  useEffect(() => {
+    if (checkoutItem) {
+      const defaultSizes =
+        checkoutItem.sizes && checkoutItem.sizes.length > 0
+          ? checkoutItem.sizes
+          : checkoutItem.version.includes('·')
+          ? checkoutItem.version.split('·').map(s => s.trim()).filter(Boolean)
+          : [checkoutItem.version];
+      setSelectedSize(checkoutOptions?.selectedSize || defaultSizes[0] || '');
+      setSelectedVariation(checkoutOptions?.selectedVariation || checkoutItem.variations?.[0]?.name || '');
+      setStep('info');
+      setAppliedCoupon(null);
+      setCouponError('');
+    }
+  }, [checkoutItem?.id, checkoutOptions?.selectedSize, checkoutOptions?.selectedVariation]);
+
   if (!checkoutItem) return null;
 
   const product = checkoutItem;
-  const regularTotal = product.discountedPrice;
+  const availableSizes =
+    product.sizes && product.sizes.length > 0
+      ? product.sizes
+      : product.version.includes('·')
+      ? product.version.split('·').map(s => s.trim()).filter(Boolean)
+      : [product.version];
+  const availableVariations = product.variations || [];
+  const activeVariation = availableVariations.find(v => v.name === selectedVariation);
+  const regularTotal = product.discountedPrice + (activeVariation?.priceDelta || 0);
   const discount = appliedCoupon ? appliedCoupon.discount : 0;
   const finalTotal = Math.max(0, regularTotal - discount);
+  const displayVariant = [selectedSize, selectedVariation].filter(Boolean).join(' · ') || product.version;
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,10 +129,13 @@ export const CheckoutModal: React.FC = () => {
         customerInfo: { name, email, phone },
         items: [product],
         couponCode: appliedCoupon ? couponCode : undefined,
+        selectedSize,
+        selectedVariation,
       });
 
       setIsProcessing(false);
       setCheckoutItem(null);
+      setCheckoutOptions(null);
       setCompletedOrder(result.order);
     }, 1800);
   };
@@ -145,15 +177,16 @@ export const CheckoutModal: React.FC = () => {
         <div className="p-6">
           
           {/* Order Summary Strip */}
-          <div className="p-4 bg-slate-900 rounded-2xl border border-slate-800 flex items-center gap-3.5 mb-6">
+          <div className="p-4 bg-slate-900 rounded-2xl border border-slate-800 flex items-center gap-3.5 mb-5">
             <img
               src={product.thumbnailUrl}
               alt={product.name}
               className="w-16 h-12 rounded-xl object-cover bg-slate-950 shrink-0"
+              referrerPolicy="no-referrer"
             />
             <div className="flex-1 min-w-0">
               <h4 className="text-xs sm:text-sm font-bold text-white truncate">{product.name}</h4>
-              <p className="text-[11px] text-slate-400">Release v{product.version} · Commercial License</p>
+              <p className="text-[11px] text-cyan-400 font-mono truncate">Selected: {displayVariant}</p>
             </div>
             <div className="text-right">
               <span className="text-xs text-slate-400 block">Total Due:</span>
@@ -166,6 +199,66 @@ export const CheckoutModal: React.FC = () => {
           {/* STEP 1: Customer Information & Gateway Selection */}
           {step === 'info' && (
             <form onSubmit={handleProceedToGateway} className="space-y-4">
+
+              {/* Inline Size & Variation Selector */}
+              {(availableSizes.length > 0 || availableVariations.length > 0) && (
+                <div className="p-3 bg-slate-900/70 rounded-xl border border-slate-800 space-y-2.5">
+                  {availableVariations.length > 0 && (
+                    <div>
+                      <span className="text-[11px] font-medium text-slate-400 block mb-1.5">Variation / Color</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {availableVariations.map(v => (
+                          <button
+                            key={v.name}
+                            type="button"
+                            onClick={() => setSelectedVariation(v.name)}
+                            className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium flex items-center gap-1.5 transition-colors ${
+                              selectedVariation === v.name
+                                ? 'bg-blue-600/25 border-blue-500 text-white'
+                                : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                            }`}
+                          >
+                            {v.colorHex && (
+                              <span
+                                className="w-2.5 h-2.5 rounded-full border border-white/30"
+                                style={{ backgroundColor: v.colorHex }}
+                              />
+                            )}
+                            <span>{v.name}</span>
+                            {v.priceDelta ? (
+                              <span className="text-[10px] font-mono text-amber-400">
+                                +{settings.currencySymbol}{v.priceDelta}
+                              </span>
+                            ) : null}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {availableSizes.length > 0 && (
+                    <div>
+                      <span className="text-[11px] font-medium text-slate-400 block mb-1.5">Size</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {availableSizes.map(size => (
+                          <button
+                            key={size}
+                            type="button"
+                            onClick={() => setSelectedSize(size)}
+                            className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono font-bold transition-colors ${
+                              selectedSize === size
+                                ? 'bg-blue-600 border-blue-500 text-white'
+                                : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                            }`}
+                          >
+                            {size}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
               
               <div className="space-y-3">
                 <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
@@ -197,7 +290,7 @@ export const CheckoutModal: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-medium text-slate-400 block mb-1">Email (Instant Download Link Sent Here)</label>
+                  <label className="text-[11px] font-medium text-slate-400 block mb-1">Email (Order Tracking & Invoice Sent Here)</label>
                   <input
                     type="email"
                     value={email}
@@ -218,7 +311,7 @@ export const CheckoutModal: React.FC = () => {
                       type="text"
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value)}
-                      placeholder="Promo code (e.g. PRODEV)"
+                      placeholder="Promo code (e.g. TREND15)"
                       className="w-full pl-8 pr-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 uppercase font-mono focus:outline-none focus:border-blue-500"
                     />
                   </div>
@@ -313,7 +406,7 @@ export const CheckoutModal: React.FC = () => {
                     </div>
 
                     <p className="text-xs text-slate-300 leading-relaxed mb-4">
-                      Merchant: <strong className="text-white">YAM Script Provider</strong> (Acct: {gateways.find(g => g.id === selectedGateway)?.accountNumber || '01915985602'})
+                      Merchant: <strong className="text-white">YAM Fashion Store</strong> (Acct: {gateways.find(g => g.id === selectedGateway)?.accountNumber || '01915985602'})
                     </p>
 
                 <div className="space-y-3">
@@ -386,7 +479,7 @@ export const CheckoutModal: React.FC = () => {
               </div>
               <div>
                 <h4 className="text-base font-bold text-white mb-1">
-                  Verifying Gateway Signature & Dispatching License...
+                  Confirming Payment & Scheduling Express Dispatch...
                 </h4>
                 <p className="text-xs text-slate-400 max-w-sm mx-auto">
                   Validating payment transaction against {selectedGateway} API callback endpoint.
@@ -403,8 +496,8 @@ export const CheckoutModal: React.FC = () => {
 
               <div className="text-[11px] font-mono text-cyan-400">
                 {verificationProgress < 40 && 'Querying gateway transaction ID...'}
-                {verificationProgress >= 40 && verificationProgress < 80 && 'Generating commercial license key & signed token...'}
-                {verificationProgress >= 80 && 'Provisioning instant download bundle...'}
+                {verificationProgress >= 40 && verificationProgress < 80 && 'Generating order tracking & 7-day exchange voucher...'}
+                {verificationProgress >= 80 && 'Confirming express courier dispatch...'}
               </div>
             </div>
           )}

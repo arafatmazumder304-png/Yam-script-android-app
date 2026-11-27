@@ -11,7 +11,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const { 
     settings, 
     setActiveProductDetail, 
-    setCheckoutItem, 
+    setCheckoutItem,
+    setCheckoutOptions,
     addToCart, 
     cart 
   } = useStore();
@@ -48,9 +49,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </div>
         )}
 
-        {/* Version Kicker (Top Right) */}
+        {/* Size / Variant Kicker (Top Right) */}
         <div className="absolute top-2.5 right-2.5 bg-slate-950/80 backdrop-blur-xs text-slate-300 text-[10px] sm:text-xs font-mono font-medium px-2 py-0.5 rounded-md border border-slate-800">
-          v{product.version}
+          {product.version}
         </div>
 
         {/* Quick View Button on Hover */}
@@ -122,11 +123,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
             <button
               type="button"
-              onClick={() => setCheckoutItem(product)}
+              onClick={() => {
+                setCheckoutOptions(null);
+                setCheckoutItem(product);
+              }}
               className="w-full py-2 px-2 text-[11px] sm:text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-xl transition-all shadow-md shadow-blue-600/20 text-center truncate flex items-center justify-center gap-1 active:scale-95"
             >
               <ShoppingCart className="w-3.5 h-3.5" />
-              <span>Purchase</span>
+              <span>Order Now</span>
             </button>
           </div>
         </div>

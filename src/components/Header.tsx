@@ -9,7 +9,6 @@ import {
   LogOut, 
   ChevronRight,
   PackageCheck,
-  Download,
   Phone,
   FileCode,
   Layers,
@@ -25,11 +24,12 @@ export const Header: React.FC = () => {
     currentView, 
     setCurrentView,
     cart, 
+    removeFromCart,
     setCheckoutItem,
+    setCheckoutOptions,
     setIsAuthModalOpen,
     setSelectedCategoryFilter,
-    orders,
-    setIsInstallModalOpen
+    orders
   } = useStore();
 
   const [isScrolled, setIsScrolled] = useState(false);
@@ -80,10 +80,10 @@ export const Header: React.FC = () => {
             <div className="flex flex-col">
               <span className="font-black text-lg sm:text-2xl tracking-tighter text-white uppercase flex items-center gap-1 font-sans">
                 <span className="text-white">YAM</span>
-                <span className="text-indigo-400">SCRIPTS</span>
+                <span className="text-indigo-400">FASHION</span>
               </span>
               <span className="text-[9px] sm:text-[10px] tracking-widest text-slate-400 font-mono uppercase font-semibold">
-                {settings.logoSubtext || 'PREMIUM SOFTWARE MARKETPLACE'}
+                {settings.logoSubtext || 'TRENDING FASHION STORE'}
               </span>
             </div>
           </div>
@@ -118,18 +118,6 @@ export const Header: React.FC = () => {
             </div>
 
 
-            {/* Install / Download App Button */}
-            <button
-              type="button"
-              onClick={() => setIsInstallModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-2xl shadow-md shadow-indigo-600/30 border border-indigo-400/30 transition-all hover:scale-105 active:scale-95 select-none cursor-pointer"
-              title="অ্যাপ ইনস্টল বা ডাউনলোড করুন"
-            >
-              <Download className="w-4 h-4 text-white animate-bounce" />
-              <span className="hidden sm:inline">Install App</span>
-              <span className="sm:hidden">App</span>
-            </button>
-
             {/* Shopping Cart Button */}
             <button
               type="button"
@@ -145,31 +133,36 @@ export const Header: React.FC = () => {
               )}
             </button>
 
-            {/* USER PROFILE AVATAR (Circular portrait like in the screenshot) */}
-            <div 
-              onClick={() => {
-                if (currentUser) {
-                  navigateTo('customer_dashboard');
-                } else {
-                  setIsAuthModalOpen(true);
-                }
-              }}
-              className="relative cursor-pointer select-none group"
-              title={currentUser ? `${currentUser.name} (Click to open Account)` : 'Sign In'}
-            >
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full p-0.5 bg-gradient-to-tr from-indigo-500 to-purple-500 shadow-md shadow-indigo-600/20 group-hover:scale-105 transition-transform">
-                <div className="w-full h-full rounded-full overflow-hidden bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-bold text-sm">
-                  <img
-                    src={currentUser?.avatarUrl || '/default_user_pfp.jpeg'}
-                    alt={currentUser?.name || 'User Profile'}
-                    className="w-full h-full object-cover object-center"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = '/default_user_pfp.jpeg';
-                    }}
-                  />
+            {/* USER PROFILE AVATAR or SIGN IN BUTTON */}
+            {currentUser ? (
+              <div 
+                onClick={() => navigateTo('customer_dashboard')}
+                className="relative cursor-pointer select-none group"
+                title={`${currentUser.name} (Click to open Account)`}
+              >
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full p-0.5 bg-gradient-to-tr from-indigo-500 to-purple-500 shadow-md shadow-indigo-600/20 group-hover:scale-105 transition-transform">
+                  <div className="w-full h-full rounded-full overflow-hidden bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-bold text-sm">
+                    <img
+                      src={currentUser.avatarUrl || '/default_user_pfp.jpeg'}
+                      alt={currentUser.name || 'User Profile'}
+                      className="w-full h-full object-cover object-center"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = '/default_user_pfp.jpeg';
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsAuthModalOpen(true)}
+                className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-md shadow-indigo-600/30 transition-all active:scale-95"
+              >
+                Sign In
+              </button>
+            )}
 
             {/* THREE-LINE HAMBURGER MENU BUTTON (On extreme right) */}
             <button
@@ -232,6 +225,7 @@ export const Header: React.FC = () => {
                       src={currentUser.avatarUrl || '/default_user_pfp.jpeg'}
                       alt={currentUser.name}
                       className="w-full h-full object-cover"
+                      referrerPolicy="no-referrer"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = '/default_user_pfp.jpeg';
                       }}
@@ -261,8 +255,8 @@ export const Header: React.FC = () => {
             ) : (
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-white">Guest Developer</p>
-                  <p className="text-xs text-slate-400">Sign in to access your digital licenses</p>
+                  <p className="text-sm font-medium text-white">Guest Shopper</p>
+                  <p className="text-xs text-slate-400">Sign in to track orders & vouchers</p>
                 </div>
                 <button
                   type="button"
@@ -281,29 +275,6 @@ export const Header: React.FC = () => {
           {/* Navigation Links */}
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1">
             
-            {/* Download App Prominent Banner */}
-            <button
-              type="button"
-              onClick={() => {
-                setDrawerOpen(false);
-                setIsInstallModalOpen(true);
-              }}
-              className="w-full flex items-center justify-between p-3 mb-3 rounded-2xl bg-gradient-to-r from-indigo-950/80 via-purple-950/60 to-indigo-950/80 border border-indigo-500/40 text-white font-medium text-sm hover:border-indigo-400 transition-all shadow-lg shadow-indigo-600/10 group text-left cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-600/30 group-hover:scale-105 transition-transform">
-                  <Download className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="block font-bold text-sm text-white leading-tight">Install Mobile App</span>
-                  <span className="text-[11px] text-indigo-300">অফিশিয়াল অ্যাপ ডাউনলোড করুন</span>
-                </div>
-              </div>
-              <span className="text-[10px] bg-indigo-500/25 text-indigo-300 border border-indigo-400/30 px-2 py-0.5 rounded-full font-mono font-bold">
-                INSTALL
-              </span>
-            </button>
-
             <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-3 mb-2">
               Main Menu
             </div>
@@ -378,7 +349,7 @@ export const Header: React.FC = () => {
             >
               <span className="flex items-center gap-2">
                 <FileCode className="w-4 h-4 text-slate-400" />
-                My Codes & Downloads
+                My Vouchers & Invoices
               </span>
               <ChevronRight className="w-4 h-4 opacity-40" />
             </button>
@@ -492,8 +463,8 @@ export const Header: React.FC = () => {
             {cart.length === 0 ? (
               <div className="flex-1 flex flex-col items-center justify-center text-center p-6 text-slate-400">
                 <ShoppingBag className="w-12 h-12 text-slate-600 mb-3 stroke-[1.5]" />
-                <p className="text-base font-medium text-slate-300">Your cart is empty</p>
-                <p className="text-xs text-slate-500 mt-1">Browse our verified scripts & digital products to get started.</p>
+                <p className="text-base font-medium text-slate-300">Your shopping bag is empty</p>
+                <p className="text-xs text-slate-500 mt-1">Browse our trending streetwear, ethnic wear, sneakers & watches to get started.</p>
                 <button
                   onClick={() => {
                     setIsCartOpen(false);
@@ -501,40 +472,60 @@ export const Header: React.FC = () => {
                   }}
                   className="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl"
                 >
-                  Explore Scripts
+                  Explore Fashion
                 </button>
               </div>
             ) : (
               <div className="flex-1 flex flex-col justify-between overflow-hidden">
                 <div className="overflow-y-auto py-4 space-y-3">
-                  {cart.map(item => (
+                  {cart.map(item => {
+                    const varObj = item.product.variations?.find(v => v.name === item.selectedVariation);
+                    const unitPrice = item.product.discountedPrice + (varObj?.priceDelta || 0);
+                    const variantSummary = [item.selectedSize, item.selectedVariation].filter(Boolean).join(' · ') || item.product.version;
+                    return (
                     <div 
-                      key={item.product.id}
+                      key={`${item.product.id}-${item.selectedSize || ''}-${item.selectedVariation || ''}`}
                       className="p-3 bg-slate-900 border border-slate-800/80 rounded-xl flex items-center justify-between gap-3"
                     >
                       <img 
                         src={item.product.thumbnailUrl} 
                         alt={item.product.name}
                         className="w-14 h-12 rounded-lg object-cover bg-slate-800 shrink-0"
+                        referrerPolicy="no-referrer"
                       />
                       <div className="flex-1 min-w-0">
                         <h4 className="text-xs font-semibold text-white truncate">{item.product.name}</h4>
-                        <p className="text-[11px] text-slate-400">{item.product.category}</p>
+                        <p className="text-[11px] text-cyan-400 font-mono truncate">{variantSummary}</p>
                         <p className="text-xs font-mono font-bold text-indigo-400 mt-0.5">
-                          {settings.currencySymbol}{item.product.discountedPrice.toLocaleString()}
+                          {settings.currencySymbol}{unitPrice.toLocaleString()}
                         </p>
                       </div>
-                      <button
-                        onClick={() => {
-                          setIsCartOpen(false);
-                          setCheckoutItem(item.product);
-                        }}
-                        className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg shrink-0"
-                      >
-                        Buy Now
-                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          onClick={() => {
+                            setIsCartOpen(false);
+                            setCheckoutOptions({
+                              selectedSize: item.selectedSize,
+                              selectedVariation: item.selectedVariation,
+                            });
+                            setCheckoutItem(item.product);
+                          }}
+                          className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg"
+                        >
+                          Buy Now
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeFromCart(item.product.id, item.selectedSize, item.selectedVariation)}
+                          className="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition-colors"
+                          title="Remove from bag"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 <div className="pt-4 border-t border-slate-800 space-y-3">
@@ -542,19 +533,26 @@ export const Header: React.FC = () => {
                     <span className="text-slate-400">Subtotal:</span>
                     <span className="font-mono font-bold text-white text-base">
                       {settings.currencySymbol}
-                      {cart.reduce((sum, item) => sum + item.product.discountedPrice, 0).toLocaleString()}
+                      {cart.reduce((sum, item) => {
+                        const varObj = item.product.variations?.find(v => v.name === item.selectedVariation);
+                        return sum + item.product.discountedPrice + (varObj?.priceDelta || 0);
+                      }, 0).toLocaleString()}
                     </span>
                   </div>
                   <button
                     onClick={() => {
                       if (cart.length > 0) {
                         setIsCartOpen(false);
+                        setCheckoutOptions({
+                          selectedSize: cart[0].selectedSize,
+                          selectedVariation: cart[0].selectedVariation,
+                        });
                         setCheckoutItem(cart[0].product);
                       }
                     }}
                     className="w-full py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold rounded-xl text-sm shadow-lg shadow-indigo-600/25 transition-all"
                   >
-                    Proceed to Instant Checkout
+                    Proceed to Express Checkout
                   </button>
                 </div>
               </div>

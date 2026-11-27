@@ -1,6 +1,6 @@
 /**
- * Secure Digital Asset Delivery Utility
- * Generates verified package files with embedded license keys and documentation.
+ * Fashion Order Invoice & Authenticity Voucher Utility
+ * Generates verified order receipts with tracking/exchange codes and garment care instructions.
  */
 
 export function triggerDigitalDownload(
@@ -11,58 +11,47 @@ export function triggerDigitalDownload(
   customerName: string
 ) {
   const sanitizedName = productName.toLowerCase().replace(/[^a-z0-9]/g, '_');
-  const filename = `${sanitizedName}_v${version}_release.zip`;
+  const filename = `${sanitizedName}_invoice_voucher.txt`;
 
-  // Create a structured software bundle content
-  const manifest = `=============================================================================
-YAM SCRIPT PROVIDER - OFFICIAL DIGITAL PRODUCT RELEASE BUNDLE
+  const receipt = `=============================================================================
+YAM FASHION STORE - OFFICIAL ORDER INVOICE & AUTHENTICITY VOUCHER
 =============================================================================
 
-Product:           ${productName}
-Version:           v${version}
-Licensed To:       ${customerName}
-Order ID:          ${orderNumber}
-License Key:       ${licenseKey}
-Release Timestamp: ${new Date().toISOString()}
-Verification:      GENUINE COMMERCIAL LICENSE - VERIFIED BY YAM SCRIPT PROVIDER
+Item Purchased:      ${productName}
+Size / Variant:      ${version}
+Customer Name:       ${customerName}
+Order ID:            ${orderNumber}
+Tracking / Voucher:  ${licenseKey}
+Issued At:           ${new Date().toISOString()}
+Authenticity:        100% GENUINE FASHION ITEM - VERIFIED BY YAM FASHION
 
 =============================================================================
-QUICKSTART INSTALLATION GUIDE
+DELIVERY, SIZING & 7-DAY EXCHANGE POLICY
 =============================================================================
 
-1. System Requirements:
-   - PHP >= 8.1 / Node.js >= 18.x
-   - MySQL >= 8.0 or PostgreSQL
-   - Apache / Nginx with mod_rewrite enabled
-   - SSL Certificate (HTTPS required for production)
+1. Express Courier Dispatch:
+   - Dhaka Metro: 24 Hours Express Doorstep Delivery
+   - Outside Dhaka: 24-48 Hours Nationwide Delivery
 
-2. Database Setup:
-   - Create a clean MySQL database (e.g., 'yam_app_db').
-   - Import the included 'database_dump.sql' from this archive.
+2. 7-Day Easy Size & Fit Exchange:
+   - Keep original tags, dust bag, and box intact.
+   - Present your Tracking / Exchange Voucher Code:
+     VOUCHER_CODE="${licenseKey}"
 
-3. Configuration:
-   - Copy '.env.example' to '.env'.
-   - Enter your database credentials and APP_URL.
-   - Insert your License Key:
-     LICENSE_KEY="${licenseKey}"
-
-4. Launch:
-   - Run: composer install && npm install
-   - Run: php artisan migrate --seed (or npm run db:migrate)
-   - Enjoy your premium script!
+3. Care Guidelines:
+   - Follow wash & garment care instructions inside the product details tab.
 
 =============================================================================
-SUPPORT & UPDATES
+STYLE CONCIERGE & ORDER SUPPORT
 =============================================================================
-Official WhatsApp Support: 01915985602
+Official WhatsApp Hotline: 01915985602
 Email Support: arafatmazumder304@gmail.com
-Official Portal: YAM Script Provider
+Storefront: YAM Fashion Store
 
-(c) YAM Script Provider. All rights reserved.
+(c) 2026 YAM Fashion Store. All rights reserved.
 `;
 
-  // We package as a Blob
-  const blob = new Blob([manifest], { type: 'application/octet-stream' });
+  const blob = new Blob([receipt], { type: 'text/plain;charset=utf-8' });
   const downloadUrl = window.URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = downloadUrl;

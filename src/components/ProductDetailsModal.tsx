@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Product } from '../types';
 import { useStore } from '../context/StoreContext';
 import { 
@@ -7,6 +7,7 @@ import {
   CheckCircle2, 
   ExternalLink, 
   ShoppingCart, 
+  ShoppingBag,
   ShieldCheck, 
   Terminal, 
   Layers, 
@@ -14,31 +15,65 @@ import {
   FileCode,
   HardDrive,
   MessageSquare,
-  Sparkles
+  Sparkles,
+  Check,
+  Ruler
 } from 'lucide-react';
 
 export const ProductDetailsModal: React.FC = () => {
   const { 
     activeProductDetail, 
     setActiveProductDetail, 
-    setCheckoutItem, 
+    setCheckoutItem,
+    setCheckoutOptions,
+    addToCart,
     settings, 
     products 
   } = useStore();
 
   const [activeTab, setActiveTab] = useState<'overview' | 'features' | 'installation' | 'reviews'>('overview');
   const [selectedImage, setSelectedImage] = useState<string>('');
+  const [selectedSize, setSelectedSize] = useState<string>('');
+  const [selectedVariation, setSelectedVariation] = useState<string>('');
+  const [addedToBagFeedback, setAddedToBagFeedback] = useState(false);
   const [newReviewComment, setNewReviewComment] = useState('');
   const [newReviewRating, setNewReviewRating] = useState(5);
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
 
+  useEffect(() => {
+    if (activeProductDetail) {
+      const defaultSizes =
+        activeProductDetail.sizes && activeProductDetail.sizes.length > 0
+          ? activeProductDetail.sizes
+          : activeProductDetail.version.includes('·')
+          ? activeProductDetail.version.split('·').map(s => s.trim()).filter(Boolean)
+          : [activeProductDetail.version];
+      setSelectedSize(defaultSizes[0] || '');
+      setSelectedVariation(activeProductDetail.variations?.[0]?.name || '');
+      setSelectedImage('');
+      setAddedToBagFeedback(false);
+    }
+  }, [activeProductDetail?.id]);
+
   if (!activeProductDetail) return null;
 
   const product = activeProductDetail;
+  const availableSizes =
+    product.sizes && product.sizes.length > 0
+      ? product.sizes
+      : product.version.includes('·')
+      ? product.version.split('·').map(s => s.trim()).filter(Boolean)
+      : [product.version];
+  const availableVariations = product.variations || [];
+  const activeVariationObj = availableVariations.find(v => v.name === selectedVariation);
+  const priceDelta = activeVariationObj?.priceDelta || 0;
+  const effectivePrice = product.discountedPrice + priceDelta;
+  const effectiveRegularPrice = product.regularPrice + priceDelta;
+
   const currentImage = selectedImage || product.thumbnailUrl;
 
   const discountPercentage = Math.round(
-    ((product.regularPrice - product.discountedPrice) / product.regularPrice) * 100
+    ((effectiveRegularPrice - effectivePrice) / effectiveRegularPrice) * 100
   );
 
   // Related products in the same category or best sellers
@@ -72,9 +107,9 @@ export const ProductDetailsModal: React.FC = () => {
           <div className="flex items-center gap-2 text-xs text-slate-400">
             <span className="text-cyan-400 font-semibold">{product.category}</span>
             <span>/</span>
-            <span className="font-mono text-slate-300">v{product.version}</span>
+            <span className="font-mono text-slate-300">{product.version}</span>
             <span>/</span>
-            <span className="text-slate-400">Updated {product.lastUpdated}</span>
+            <span className="text-slate-400">Drop {product.lastUpdated}</span>
           </div>
           <button
             type="button"
@@ -119,29 +154,29 @@ export const ProductDetailsModal: React.FC = () => {
                         currentImage === img ? 'border-blue-500 scale-102' : 'border-slate-800 opacity-60 hover:opacity-100'
                       }`}
                     >
-                      <img src={img} alt="Thumbnail" className="w-full h-full object-cover" />
+                      <img src={img} alt="Thumbnail" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                     </button>
                   ))}
                 </div>
               )}
 
-              {/* Technical Specifications Bar */}
+              {/* Fashion Specifications Bar */}
               <div className="p-4 bg-slate-900/60 rounded-xl border border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div>
-                  <span className="text-slate-500 block text-[10px] uppercase font-mono">Compatibility</span>
+                  <span className="text-slate-500 block text-[10px] uppercase font-mono">Fabric & Fit</span>
                   <span className="text-slate-200 font-semibold truncate block mt-0.5">{product.compatibility}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block text-[10px] uppercase font-mono">Downloads</span>
-                  <span className="text-slate-200 font-semibold font-mono block mt-0.5">{product.salesCount} verified</span>
+                  <span className="text-slate-500 block text-[10px] uppercase font-mono">Orders Sold</span>
+                  <span className="text-slate-200 font-semibold font-mono block mt-0.5">{product.salesCount} shipped</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block text-[10px] uppercase font-mono">License</span>
+                  <span className="text-slate-500 block text-[10px] uppercase font-mono">Quality</span>
                   <span className="text-emerald-400 font-semibold block mt-0.5">{product.licenseType}</span>
                 </div>
                 <div>
                   <span className="text-slate-500 block text-[10px] uppercase font-mono">Delivery</span>
-                  <span className="text-cyan-400 font-semibold block mt-0.5">Automated 100%</span>
+                  <span className="text-cyan-400 font-semibold block mt-0.5">24-48h Express</span>
                 </div>
               </div>
             </div>
@@ -167,36 +202,156 @@ export const ProductDetailsModal: React.FC = () => {
               {/* Price Box */}
               <div className="p-4 bg-slate-950 rounded-xl border border-slate-800">
                 <div className="flex items-baseline justify-between mb-1">
-                  <span className="text-xs text-slate-400 font-medium">Commercial License Price:</span>
+                  <span className="text-xs text-slate-400 font-medium">Special Offer Price:</span>
                   <div className="text-right">
                     <span className="text-2xl sm:text-3xl font-black font-mono text-white tabular-nums">
-                      {settings.currencySymbol}{product.discountedPrice.toLocaleString()}
+                      {settings.currencySymbol}{effectivePrice.toLocaleString()}
                     </span>
-                    {product.regularPrice > product.discountedPrice && (
+                    {effectiveRegularPrice > effectivePrice && (
                       <span className="text-sm font-mono text-slate-500 line-through ml-2">
-                        {settings.currencySymbol}{product.regularPrice.toLocaleString()}
+                        {settings.currencySymbol}{effectiveRegularPrice.toLocaleString()}
                       </span>
                     )}
                   </div>
                 </div>
                 <div className="text-[11px] text-emerald-400 flex items-center gap-1 mt-1">
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                  <span>Instant Source Code Delivery + Full Future Updates</span>
+                  <span>Express Doorstep Delivery + 7-Day Easy Size Exchange</span>
                 </div>
               </div>
 
-              {/* Purchase & Demo CTA Buttons */}
-              <div className="space-y-3">
+              {/* Product Variation & Size Selection System */}
+              <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-4">
+                {availableVariations.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
+                        Color / Variation:
+                      </span>
+                      <span className="text-cyan-400 font-semibold truncate max-w-[180px]">
+                        {selectedVariation}
+                        {activeVariationObj?.stockStatus && (
+                          <span className={`ml-1.5 text-[10px] font-mono ${
+                            activeVariationObj.stockStatus === 'Low Stock' ? 'text-amber-400' : 'text-emerald-400'
+                          }`}>
+                            ({activeVariationObj.stockStatus})
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {availableVariations.map(variation => {
+                        const isSelected = selectedVariation === variation.name;
+                        return (
+                          <button
+                            key={variation.name}
+                            type="button"
+                            onClick={() => setSelectedVariation(variation.name)}
+                            className={`px-2.5 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-2 transition-all ${
+                              isSelected
+                                ? 'bg-blue-600/20 border-blue-500 text-white shadow-sm shadow-blue-600/20'
+                                : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white'
+                            }`}
+                          >
+                            {variation.colorHex && (
+                              <span
+                                className="w-3.5 h-3.5 rounded-full border border-white/30 shrink-0"
+                                style={{ backgroundColor: variation.colorHex }}
+                              />
+                            )}
+                            <span>{variation.name}</span>
+                            {variation.priceDelta ? (
+                              <span className="text-[10px] font-mono text-amber-400">
+                                +{settings.currencySymbol}{variation.priceDelta}
+                              </span>
+                            ) : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {availableSizes.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-slate-400 font-semibold uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                        <Ruler className="w-3.5 h-3.5 text-cyan-400" />
+                        Select Size:
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('overview')}
+                        className="text-[11px] text-blue-400 hover:text-blue-300 underline"
+                      >
+                        Size Guide
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {availableSizes.map(size => {
+                        const isSelected = selectedSize === size;
+                        return (
+                          <button
+                            key={size}
+                            type="button"
+                            onClick={() => setSelectedSize(size)}
+                            className={`min-w-[44px] px-3 py-1.5 rounded-xl border text-xs font-mono font-bold transition-all ${
+                              isSelected
+                                ? 'bg-blue-600 border-blue-500 text-white shadow-md shadow-blue-600/25'
+                                : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white'
+                            }`}
+                          >
+                            {size}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
+                  <span className="text-slate-500">Selected Option:</span>
+                  <span className="font-mono font-semibold text-slate-200 truncate max-w-[220px]">
+                    {[selectedSize, selectedVariation].filter(Boolean).join(' · ') || product.version}
+                  </span>
+                </div>
+              </div>
+
+              {/* Purchase & Add to Bag CTA Buttons */}
+              <div className="space-y-2.5">
                 <button
                   type="button"
                   onClick={() => {
+                    setCheckoutOptions({ selectedSize, selectedVariation });
                     setActiveProductDetail(null);
                     setCheckoutItem(product);
                   }}
                   className="w-full py-3.5 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition-all transform active:scale-95"
                 >
                   <ShoppingCart className="w-4 h-4" />
-                  <span>Purchase & Instant Download</span>
+                  <span>Order Now · Express Checkout</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    addToCart(product, { selectedSize, selectedVariation });
+                    setAddedToBagFeedback(true);
+                    setTimeout(() => setAddedToBagFeedback(false), 2000);
+                  }}
+                  className="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors border border-slate-700"
+                >
+                  {addedToBagFeedback ? (
+                    <>
+                      <Check className="w-4 h-4 text-emerald-400" />
+                      <span className="text-emerald-400">Added ({selectedSize || 'Standard'}) to Shopping Bag</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="w-3.5 h-3.5 text-cyan-400" />
+                      <span>Add to Shopping Bag</span>
+                    </>
+                  )}
                 </button>
 
                 {product.demoUrl && (
@@ -207,7 +362,7 @@ export const ProductDetailsModal: React.FC = () => {
                     className="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-medium text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors border border-slate-700"
                   >
                     <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Live Interactive Demo Preview</span>
+                    <span>View Lookbook & Fit Video</span>
                   </a>
                 )}
               </div>
@@ -216,15 +371,15 @@ export const ProductDetailsModal: React.FC = () => {
               <div className="pt-4 border-t border-slate-800 text-xs text-slate-400 space-y-2">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-cyan-400 shrink-0" />
-                  <span>Verified 100% Virus-Free & Clean Architecture</span>
+                  <span>100% Authentic Fabric & Boutique Quality Inspection</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <HardDrive className="w-4 h-4 text-cyan-400 shrink-0" />
-                  <span>Included Files: Full Source Code, SQL Database & Docs</span>
+                  <span>Available Sizes: {availableSizes.join(' · ')} · Gift-Ready Packaging</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-cyan-400 shrink-0" />
-                  <span>Supported Gateways: bKash, Nagad, Rocket, SSLCommerz</span>
+                  <span>Supported Payments: bKash, Nagad, Rocket, SSLCommerz</span>
                 </div>
               </div>
             </div>
@@ -236,9 +391,9 @@ export const ProductDetailsModal: React.FC = () => {
             <div className="flex items-center gap-6 overflow-x-auto">
               {(
                 [
-                  { id: 'overview', label: 'Overview & Description' },
-                  { id: 'features', label: 'Key Features & Specs' },
-                  { id: 'installation', label: 'Installation & Setup' },
+                  { id: 'overview', label: 'Overview & Size Guide' },
+                  { id: 'features', label: 'Material & Highlights' },
+                  { id: 'installation', label: 'Wash Care & Delivery' },
                   { id: 'reviews', label: `Reviews (${product.reviewsCount})` },
                 ] as const
               ).map(tab => (
@@ -273,7 +428,7 @@ export const ProductDetailsModal: React.FC = () => {
                 </div>
 
                 <div>
-                  <h4 className="text-sm font-bold text-white mb-2">System Requirements</h4>
+                  <h4 className="text-sm font-bold text-white mb-2">Sizing & Fit Measurements</h4>
                   <ul className="space-y-1.5">
                     {product.requirements.map((req, i) => (
                       <li key={i} className="flex items-start gap-2 text-xs text-slate-300">
@@ -289,7 +444,7 @@ export const ProductDetailsModal: React.FC = () => {
             {/* Features */}
             {activeTab === 'features' && (
               <div className="space-y-4">
-                <h3 className="text-base font-bold text-white mb-3">Engine Highlights & Capabilities</h3>
+                <h3 className="text-base font-bold text-white mb-3">Fabric Craftsmanship & Style Highlights</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {product.features.map((feat, i) => (
                     <div key={i} className="p-3 bg-slate-900 rounded-xl border border-slate-800 flex items-start gap-2.5">
@@ -303,19 +458,19 @@ export const ProductDetailsModal: React.FC = () => {
               </div>
             )}
 
-            {/* Installation Instructions */}
+            {/* Care & Delivery Instructions */}
             {activeTab === 'installation' && (
               <div className="space-y-4">
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
                   <Terminal className="w-4 h-4 text-cyan-400" />
-                  Step-by-Step Installation Documentation
+                  Garment Care, Sizing & Express Delivery Guide
                 </h3>
                 <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 whitespace-pre-wrap leading-relaxed">
                   {product.installationInstructions}
                 </div>
                 <div className="p-3 bg-blue-950/40 rounded-xl border border-blue-800/40 text-xs text-blue-300">
-                  💡 Need help installing? Contact our WhatsApp developer hotline at{' '}
-                  <span className="font-bold underline">{settings.whatsappNumber}</span> for instant technical onboarding.
+                  💡 Need custom size advice? Contact our WhatsApp style concierge at{' '}
+                  <span className="font-bold underline">{settings.whatsappNumber}</span> before ordering.
                 </div>
               </div>
             )}
@@ -345,7 +500,7 @@ export const ProductDetailsModal: React.FC = () => {
                   <textarea
                     value={newReviewComment}
                     onChange={(e) => setNewReviewComment(e.target.value)}
-                    placeholder="Share your experience with code architecture, performance, and documentation..."
+                    placeholder="Share your experience with fabric quality, fit, and delivery speed..."
                     rows={3}
                     className="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
                     required
@@ -374,7 +529,7 @@ export const ProductDetailsModal: React.FC = () => {
                         </div>
                         <div>
                           <p className="text-xs font-bold text-white">Tanvir Hossain</p>
-                          <p className="text-[10px] text-emerald-400">Verified Buyer · Senior Software Architect</p>
+                          <p className="text-[10px] text-emerald-400">Verified Buyer · Dhaka</p>
                         </div>
                       </div>
                       <div className="flex items-center text-amber-400">
@@ -382,7 +537,7 @@ export const ProductDetailsModal: React.FC = () => {
                       </div>
                     </div>
                     <p className="text-xs text-slate-300 leading-relaxed">
-                      "Cleanest Laravel/PHP script I have purchased in Bangladesh. Database migrations executed seamlessly and the automated bKash/Nagad gateway worked right after pasting merchant keys."
+                      "Amazing fabric quality and exact fitting as described. Delivered within 24 hours in Dhaka with clean boutique packaging!"
                     </p>
                   </div>
 
@@ -393,8 +548,8 @@ export const ProductDetailsModal: React.FC = () => {
                           M
                         </div>
                         <div>
-                          <p className="text-xs font-bold text-white">Mahmudul Karim</p>
-                          <p className="text-[10px] text-emerald-400">Verified Buyer · Agency Founder</p>
+                          <p className="text-xs font-bold text-white">Nusrat Jahan</p>
+                          <p className="text-[10px] text-emerald-400">Verified Buyer · Chattogram</p>
                         </div>
                       </div>
                       <div className="flex items-center text-amber-400">
@@ -402,7 +557,7 @@ export const ProductDetailsModal: React.FC = () => {
                       </div>
                     </div>
                     <p className="text-xs text-slate-300 leading-relaxed">
-                      "Instant delivery works like magic. Got the download zip and license key 10 seconds after completing bKash checkout. Top notch documentation."
+                      "Looks even better in person! bKash checkout was super smooth and I got my tracking voucher immediately."
                     </p>
                   </div>
                 </div>
@@ -416,7 +571,7 @@ export const ProductDetailsModal: React.FC = () => {
           {related.length > 0 && (
             <div className="pt-6 border-t border-slate-800">
               <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-4">
-                Recommended Related Scripts
+                Recommended Trending Styles
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {related.map(rel => (
@@ -428,7 +583,7 @@ export const ProductDetailsModal: React.FC = () => {
                     }}
                     className="p-3 bg-slate-900 rounded-xl border border-slate-800 hover:border-slate-700 cursor-pointer transition-colors flex items-center gap-3"
                   >
-                    <img src={rel.thumbnailUrl} alt={rel.name} className="w-14 h-12 rounded-lg object-cover bg-slate-800 shrink-0" />
+                    <img src={rel.thumbnailUrl} alt={rel.name} className="w-14 h-12 rounded-lg object-cover bg-slate-800 shrink-0" referrerPolicy="no-referrer" />
                     <div className="min-w-0">
                       <h4 className="text-xs font-bold text-white truncate">{rel.name}</h4>
                       <p className="text-xs font-mono font-bold text-cyan-400 mt-0.5">

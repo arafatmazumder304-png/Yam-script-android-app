@@ -12,20 +12,17 @@ import { MyOrdersPage } from './components/MyOrdersPage';
 import { MyCodesPage } from './components/MyCodesPage';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AuthModal } from './components/AuthModal';
-import { InstallAppModal } from './components/InstallAppModal';
 import { BottomNavBar } from './components/BottomNavBar';
 import { ContactPage, CategoriesPage, AboutPage, PolicyPage } from './components/Pages';
 import { Footer } from './components/Footer';
-import { Wrench, Phone, MessageCircle } from 'lucide-react';
+import { Wrench, Phone } from 'lucide-react';
 
 const AppContent: React.FC = () => {
   const { 
     currentView, 
     settings, 
     currentUser, 
-    switchRole, 
-    isInstallModalOpen, 
-    setIsInstallModalOpen 
+    switchRole 
   } = useStore();
 
   // Maintenance mode screen (if enabled and user is not admin)
@@ -37,7 +34,7 @@ const AppContent: React.FC = () => {
         </div>
         <h1 className="text-3xl font-black text-white mb-2">{settings.websiteName} Scheduled Maintenance</h1>
         <p className="text-sm text-slate-400 max-w-md mb-6">
-          We are deploying scheduled infrastructure and security upgrades. For urgent script delivery or support, contact our developer hotline.
+          We are refreshing our seasonal catalog and store infrastructure. For urgent order updates or sizing support, contact our style hotline.
         </p>
         <div className="flex items-center gap-3">
           <a
@@ -112,9 +109,8 @@ const AppContent: React.FC = () => {
       <CheckoutModal />
       <OrderSuccessModal />
       <AuthModal />
-      <InstallAppModal isOpen={isInstallModalOpen} onClose={() => setIsInstallModalOpen(false)} />
 
-      {/* Floating Support & Bottom App Navigation Bar (from reference screenshot) */}
+      {/* Floating Support & Bottom App Navigation Bar */}
       <BottomNavBar />
 
     </div>

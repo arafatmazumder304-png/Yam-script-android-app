@@ -36,7 +36,7 @@ export const Footer: React.FC = () => {
 
           <div className="text-xs sm:text-sm text-slate-400">
             <strong className="text-slate-200">নোটিশ: </strong>
-            কোন সমস্যায় পড়লে বা স্ক্রিপ্ট সেটআপে সমস্যা হলে হোয়াটসঅ্যাপ এ যোগাযোগ করবেন। তাহলে দ্রুত সমাধান পেয়ে যাবেন।{' '}
+            সাইজ, কালার বা ডেলিভারি সংক্রান্ত যেকোনো প্রয়োজনে হোয়াটসঅ্যাপ এ যোগাযোগ করবেন। তাহলে দ্রুত সমাধান পেয়ে যাবেন।{' '}
             <span className="font-mono text-slate-300">{settings.whatsappNumber}</span>
           </div>
         </div>
@@ -59,7 +59,7 @@ export const Footer: React.FC = () => {
 
           {/* YouTube */}
           <a
-            href={settings.youtubeUrl || 'https://youtube.com/@yamscriptprovider'}
+            href={settings.youtubeUrl || 'https://youtube.com/@yamfashionstore'}
             target="_blank"
             rel="noreferrer"
             className="p-3.5 sm:p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-red-500/40 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-3 transition-all shadow-md group"
@@ -72,7 +72,7 @@ export const Footer: React.FC = () => {
 
           {/* Telegram */}
           <a
-            href={settings.telegramUrl || 'https://t.me/yamscriptprovider'}
+            href={settings.telegramUrl || 'https://t.me/yamfashionstore'}
             target="_blank"
             rel="noreferrer"
             className="p-3.5 sm:p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/40 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-3 transition-all shadow-md group"
@@ -138,7 +138,7 @@ export const Footer: React.FC = () => {
 
             {/* 2. Telegram HelpLine */}
             <a
-              href={settings.telegramUrl || 'https://t.me/yamscriptprovider'}
+              href={settings.telegramUrl || 'https://t.me/yamfashionstore'}
               target="_blank"
               rel="noreferrer"
               className="p-4 sm:p-5 rounded-2xl bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/50 flex items-center justify-between transition-all group shadow-md"
@@ -160,7 +160,7 @@ export const Footer: React.FC = () => {
                 </div>
               </div>
               <span className="text-xs font-mono font-bold text-cyan-400 hidden sm:inline-block">
-                @yamscriptprovider
+                @yamfashionstore
               </span>
             </a>
 

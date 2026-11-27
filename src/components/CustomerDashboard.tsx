@@ -27,7 +27,9 @@ export const CustomerDashboard: React.FC = () => {
     currentUser, 
     settings, 
     logout, 
-    switchRole, 
+    loginWithGoogle,
+    isFirebaseAuthLoading,
+    updateUserProfile,
     setCurrentView,
     tickets,
     createTicket,
@@ -37,8 +39,8 @@ export const CustomerDashboard: React.FC = () => {
   const [activeSubTab, setActiveSubTab] = useState<'info' | 'edit_profile' | 'security' | 'tickets'>('info');
 
   // Edit Profile State
-  const [nameInput, setNameInput] = useState(currentUser?.name || 'Arafat Mazumder');
-  const [phoneInput, setPhoneInput] = useState(currentUser?.phone || '01915985602');
+  const [nameInput, setNameInput] = useState(currentUser?.name || '');
+  const [phoneInput, setPhoneInput] = useState(currentUser?.phone || '');
   const [profileSuccess, setProfileSuccess] = useState(false);
 
   // Security Password State
@@ -49,14 +51,41 @@ export const CustomerDashboard: React.FC = () => {
   // Support Ticket State
   const [isOpeningTicket, setIsOpeningTicket] = useState(false);
   const [ticketSubject, setTicketSubject] = useState('');
-  const [ticketDept, setTicketDept] = useState<'Sales' | 'Technical Support' | 'License Issue' | 'Billing'>('Technical Support');
+  const [ticketDept, setTicketDept] = useState<'Order Status' | 'Size & Exchange' | 'Returns & Refund' | 'Billing'>('Size & Exchange');
   const [ticketMessage, setTicketMessage] = useState('');
   const [replyTexts, setReplyTexts] = useState<{ [key: string]: string }>({});
 
   const userTickets = tickets.filter(t => t.userId === currentUser?.id || currentUser?.role === 'admin');
 
-  const handleProfileSave = (e: React.FormEvent) => {
+  if (!currentUser) {
+    return (
+      <div className="w-full min-h-[70vh] bg-slate-950 py-12 px-4 flex items-center justify-center">
+        <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-5 shadow-2xl">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+            <ShieldCheck className="w-7 h-7" />
+          </div>
+          <div>
+            <h2 className="text-xl font-black text-white">Sign In to Your Account</h2>
+            <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Continue with your Google account to view your profile, order history, and size exchange vouchers.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => loginWithGoogle()}
+            disabled={isFirebaseAuthLoading}
+            className="w-full py-3.5 px-4 bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm rounded-xl transition-all shadow-lg flex items-center justify-center gap-3 active:scale-95 disabled:opacity-70"
+          >
+            <span>{isFirebaseAuthLoading ? 'Connecting to Google...' : 'Continue with Google'}</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const handleProfileSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    await updateUserProfile({ name: nameInput, phone: phoneInput });
     setProfileSuccess(true);
     setTimeout(() => setProfileSuccess(false), 2500);
   };
@@ -103,8 +132,9 @@ export const CustomerDashboard: React.FC = () => {
             <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-slate-100 border-4 border-white shadow-md mx-auto relative">
               <img
                 src={avatarSrc}
-                alt={currentUser?.name || 'Arafat Mazumder'}
+                alt={currentUser?.name || 'YAM Shopper'}
                 className="w-full h-full object-cover object-center"
+                referrerPolicy="no-referrer"
                 onError={(e) => {
                   (e.target as HTMLImageElement).src = '/default_user_pfp.jpeg';
                 }}
@@ -418,7 +448,7 @@ export const CustomerDashboard: React.FC = () => {
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <LifeBuoy className="w-4 h-4 text-indigo-400" />
-                <span>Developer Support Tickets</span>
+                <span>Style & Order Support Tickets</span>
               </h3>
               <button
                 type="button"
@@ -439,7 +469,7 @@ export const CustomerDashboard: React.FC = () => {
                     type="text"
                     value={ticketSubject}
                     onChange={e => setTicketSubject(e.target.value)}
-                    placeholder="e.g. Issue installing script on VPS"
+                    placeholder="e.g. Request size exchange from M to L"
                     className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
                     required
                   />
@@ -453,10 +483,10 @@ export const CustomerDashboard: React.FC = () => {
                       onChange={e => setTicketDept(e.target.value as any)}
                       className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
                     >
-                      <option value="Technical Support">Technical Support</option>
-                      <option value="License Issue">License Issue</option>
-                      <option value="Billing">Billing & Top-up</option>
-                      <option value="Sales">Sales Inquiry</option>
+                      <option value="Size & Exchange">Size & Exchange</option>
+                      <option value="Order Status">Order Status & Tracking</option>
+                      <option value="Returns & Refund">Returns & Refund</option>
+                      <option value="Billing">Payment & Billing</option>
                     </select>
                   </div>
                 </div>

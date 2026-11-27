@@ -190,9 +190,12 @@ export const MyOrdersPage: React.FC = () => {
                     {order.items.map((item, idx) => {
                       const productDetails = products.find(p => p.id === item.productId);
                       const matchedPurchase = purchasedProducts.find(
-                        p => p.productId === item.productId && (p.userId === currentUser?.id || currentUser?.role === 'admin')
+                        p =>
+                          (p.orderId === order.id && p.productId === item.productId) ||
+                          (p.productId === item.productId && (p.userId === currentUser?.id || currentUser?.role === 'admin'))
                       );
-                      const thumbnail = productDetails?.thumbnailUrl || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&q=80';
+                      const thumbnail = productDetails?.thumbnailUrl || '/src/assets/images/fashion_hero_lookbook_1795623236431.jpg';
+                      const variantText = [item.selectedSize, item.selectedVariation].filter(Boolean).join(' · ') || item.version;
 
                       return (
                         <div 
@@ -204,20 +207,23 @@ export const MyOrdersPage: React.FC = () => {
                               src={thumbnail}
                               alt={item.productName}
                               className="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-800"
+                              referrerPolicy="no-referrer"
                             />
                             <div>
                               <h4 className="font-bold text-xs sm:text-sm text-white leading-snug">
                                 {item.productName}
                               </h4>
-                              <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                              <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mt-0.5">
                                 <span className="text-indigo-400">{item.category}</span>
+                                <span>·</span>
+                                <span className="text-cyan-400 font-mono">{variantText}</span>
                                 <span>·</span>
                                 <span className="font-mono">{item.price.toLocaleString()}{settings.currencySymbol}</span>
                               </div>
                             </div>
                           </div>
 
-                          {/* Quick Action for Licensed Delivery */}
+                          {/* Quick Action for Tracking & Invoice */}
                           <div className="flex items-center gap-2 self-end sm:self-auto">
                             {order.status === 'completed' && matchedPurchase ? (
                               <>
@@ -225,7 +231,7 @@ export const MyOrdersPage: React.FC = () => {
                                   type="button"
                                   onClick={() => handleCopyLicense(matchedPurchase.licenseKey)}
                                   className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono text-[11px] flex items-center gap-1.5 transition-colors"
-                                  title="Copy License Key"
+                                  title="Copy Tracking / Exchange Code"
                                 >
                                   {copiedKey === matchedPurchase.licenseKey ? (
                                     <>
@@ -235,7 +241,7 @@ export const MyOrdersPage: React.FC = () => {
                                   ) : (
                                     <>
                                       <Key className="w-3.5 h-3.5 text-indigo-400" />
-                                      <span>Copy Key</span>
+                                      <span>Copy Code</span>
                                     </>
                                   )}
                                 </button>
@@ -246,7 +252,7 @@ export const MyOrdersPage: React.FC = () => {
                                   className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-indigo-600/30 transition-all active:scale-95"
                                 >
                                   <Download className="w-3.5 h-3.5" />
-                                  <span>Download</span>
+                                  <span>Invoice</span>
                                 </button>
                               </>
                             ) : (
@@ -270,7 +276,7 @@ export const MyOrdersPage: React.FC = () => {
                       }}
                       className="text-indigo-400 hover:text-indigo-300 font-bold flex items-center gap-1"
                     >
-                      <span>Buy More Scripts</span>
+                      <span>Shop More Fashion</span>
                       <ArrowRight className="w-3 h-3" />
                     </button>
                   </div>

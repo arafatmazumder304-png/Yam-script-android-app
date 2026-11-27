@@ -3,7 +3,6 @@ import { useStore, ViewType } from '../context/StoreContext';
 import { 
   Home, 
   ShoppingBag, 
-  Download, 
   FileCode, 
   User, 
   Headphones, 
@@ -15,8 +14,7 @@ export const BottomNavBar: React.FC = () => {
   const { 
     currentView, 
     setCurrentView, 
-    settings,
-    setIsInstallModalOpen
+    settings
   } = useStore();
 
   const [isSupportOpen, setIsSupportOpen] = React.useState(false);
@@ -59,7 +57,7 @@ export const BottomNavBar: React.FC = () => {
             </div>
 
             <p className="text-[11px] text-slate-300">
-              যেকোনো সমস্যায় সরাসরি আমাদের ডেভেলপার হেল্পলাইনে কথা বলুন:
+              সাইজ, ডেলিভারি বা যেকোনো প্রয়োজনে সরাসরি আমাদের স্টাইল সাপোর্ট টিমে কথা বলুন:
             </p>
 
             <a
@@ -114,24 +112,7 @@ export const BottomNavBar: React.FC = () => {
             <span className="text-[10px] tracking-tight">My Orders</span>
           </button>
 
-          {/* 3. Center Raised App Install Button */}
-          <button
-            type="button"
-            onClick={() => setIsInstallModalOpen(true)}
-            className="flex-1 flex flex-col items-center justify-center py-1 group transition-colors select-none"
-            title="ইনস্টল / ডাউনলোড অ্যাপ"
-          >
-            <div className="relative -top-2.5 flex flex-col items-center">
-              <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/40 border-2 border-slate-950 group-hover:scale-110 active:scale-95 transition-all">
-                <Download className="w-5 h-5 animate-pulse" />
-              </div>
-              <span className="text-[10px] text-indigo-300 font-bold -mt-0.5 tracking-tight group-hover:text-white">
-                App
-              </span>
-            </div>
-          </button>
-
-          {/* 4. My Codes */}
+          {/* 3. My Vouchers */}
           <button
             type="button"
             onClick={() => navigateTo('my_codes')}
@@ -140,7 +121,7 @@ export const BottomNavBar: React.FC = () => {
             }`}
           >
             <FileCode className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px] tracking-tight">My Codes</span>
+            <span className="text-[10px] tracking-tight">Vouchers</span>
           </button>
 
           {/* 5. My Account */}

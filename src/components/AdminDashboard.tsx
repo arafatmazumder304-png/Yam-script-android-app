@@ -94,24 +94,28 @@ export const AdminDashboard: React.FC = () => {
   // New/Edit product form state
   const [prodForm, setProdForm] = useState<Partial<Product>>({
     name: '',
-    category: 'Custom Website Scripts',
+    category: "Men's Streetwear",
     shortDescription: '',
     detailedDescription: '',
     regularPrice: 3500,
     discountedPrice: 2500,
-    version: '1.0.0',
-    compatibility: 'PHP 8.2+, MySQL 8.0',
-    requirements: ['PHP >= 8.2', 'MySQL >= 8.0'],
-    features: ['Clean MVC architecture', 'Responsive frontend'],
-    installationInstructions: 'Upload files and configure database in .env',
+    version: 'M · L · XL',
+    sizes: ['M', 'L', 'XL'],
+    variations: [{ name: 'Classic Black', colorHex: '#18181b', stockStatus: 'In Stock' }],
+    compatibility: '100% Organic Cotton · Relaxed Fit',
+    requirements: ['Chest: M (42"), L (44"), XL (46")', '7-day size exchange'],
+    features: ['Boutique stitching', 'Breathable premium fabric'],
+    installationInstructions: 'Gentle cold wash inside-out. Do not bleach.',
     demoUrl: '',
-    thumbnailUrl: '/src/assets/images/hero_software_showcase_1793805850840.jpg',
+    thumbnailUrl: '/src/assets/images/mens_streetwear_hoodie_1795623236641.jpg',
     featured: true,
     published: true,
-    downloadLimit: 5,
+    downloadLimit: 10,
     accessDurationDays: 365,
-    licenseType: 'Regular License',
+    licenseType: '100% Authentic',
   });
+  const [sizesInput, setSizesInput] = useState('M, L, XL');
+  const [variationsInput, setVariationsInput] = useState('Classic Black, Slate Grey');
 
   // Notice form state
   const [newNoticeText, setNewNoticeText] = useState('');
@@ -122,7 +126,7 @@ export const AdminDashboard: React.FC = () => {
   const [newSliderTitle, setNewSliderTitle] = useState('');
   const [newSliderSub, setNewSliderSub] = useState('');
   const [newSliderUrl, setNewSliderUrl] = useState('#products');
-  const [newSliderImg, setNewSliderImg] = useState('/src/assets/images/hero_software_showcase_1793805850840.jpg');
+  const [newSliderImg, setNewSliderImg] = useState('/src/assets/images/fashion_hero_lookbook_1795623236431.jpg');
 
   // Coupon form state
   const [newCouponCode, setNewCouponCode] = useState('');
@@ -149,42 +153,64 @@ export const AdminDashboard: React.FC = () => {
     e.preventDefault();
     if (!prodForm.name) return;
 
+    const parsedSizes = sizesInput
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+    const parsedVariations = variationsInput
+      .split(',')
+      .map(v => v.trim())
+      .filter(Boolean)
+      .map(name => {
+        const existing = prodForm.variations?.find(ev => ev.name.toLowerCase() === name.toLowerCase());
+        return existing || { name, stockStatus: 'In Stock' as const };
+      });
+
+    const updatedFields: Partial<Product> = {
+      ...prodForm,
+      sizes: parsedSizes.length > 0 ? parsedSizes : undefined,
+      variations: parsedVariations.length > 0 ? parsedVariations : undefined,
+      version: prodForm.version || (parsedSizes.length > 0 ? parsedSizes.join(' · ') : 'Standard'),
+    };
+
     if (editingProductId) {
-      updateProduct(editingProductId, prodForm);
+      updateProduct(editingProductId, updatedFields);
     } else {
       addProduct({
-        name: prodForm.name || 'New Product Script',
+        name: prodForm.name || 'New Fashion Item',
         slug: (prodForm.name || '').toLowerCase().replace(/[^a-z0-9]/g, '-'),
-        category: prodForm.category as ProductCategory || 'Custom Website Scripts',
-        shortDescription: prodForm.shortDescription || 'Professional software solution.',
-        detailedDescription: prodForm.detailedDescription || 'Full commercial package.',
-        regularPrice: Number(prodForm.regularPrice) || 3000,
-        discountedPrice: Number(prodForm.discountedPrice) || 2000,
+        category: prodForm.category as ProductCategory || "Men's Streetwear",
+        shortDescription: prodForm.shortDescription || 'Trending boutique fashion essential.',
+        detailedDescription: prodForm.detailedDescription || 'Crafted with premium materials for modern comfort.',
+        regularPrice: Number(prodForm.regularPrice) || 3500,
+        discountedPrice: Number(prodForm.discountedPrice) || 2500,
         featured: Boolean(prodForm.featured),
         published: Boolean(prodForm.published),
         bestSeller: false,
-        version: prodForm.version || '1.0.0',
-        compatibility: prodForm.compatibility || 'PHP 8.2+, MySQL 8',
-        requirements: prodForm.requirements || ['PHP 8.2+'],
-        features: prodForm.features || ['Complete source code'],
-        installationInstructions: prodForm.installationInstructions || '1. Extract files',
+        version: updatedFields.version || 'M · L · XL',
+        sizes: updatedFields.sizes,
+        variations: updatedFields.variations,
+        compatibility: prodForm.compatibility || '100% Cotton Blend · Regular Fit',
+        requirements: prodForm.requirements || ['Available Sizes: M, L, XL'],
+        features: prodForm.features || ['Authentic boutique quality'],
+        installationInstructions: prodForm.installationInstructions || 'Gentle cold wash inside-out.',
         demoUrl: prodForm.demoUrl || '',
-        thumbnailUrl: prodForm.thumbnailUrl || '/src/assets/images/hero_software_showcase_1793805850840.jpg',
-        galleryImages: [prodForm.thumbnailUrl || '/src/assets/images/hero_software_showcase_1793805850840.jpg'],
+        thumbnailUrl: prodForm.thumbnailUrl || '/src/assets/images/mens_streetwear_hoodie_1795623236641.jpg',
+        galleryImages: [prodForm.thumbnailUrl || '/src/assets/images/mens_streetwear_hoodie_1795623236641.jpg'],
         rating: 5.0,
         reviewsCount: 1,
         salesCount: 0,
         files: [
           {
-            fileName: `${(prodForm.name || 'script').toLowerCase().replace(/\s+/g, '-')}-v${prodForm.version || '1.0'}.zip`,
-            fileSize: '32.4 MB',
-            fileType: 'zip',
-            version: prodForm.version || '1.0.0',
+            fileName: `${(prodForm.name || 'fashion-item').toLowerCase().replace(/\s+/g, '-')}-care.pdf`,
+            fileSize: '1.1 MB',
+            fileType: 'pdf',
+            version: updatedFields.version || 'M-XL',
           }
         ],
-        downloadLimit: Number(prodForm.downloadLimit) || 5,
+        downloadLimit: Number(prodForm.downloadLimit) || 10,
         accessDurationDays: Number(prodForm.accessDurationDays) || 365,
-        licenseType: prodForm.licenseType || 'Regular License',
+        licenseType: prodForm.licenseType || '100% Authentic',
         lastUpdated: new Date().toISOString().split('T')[0],
       });
     }
@@ -208,10 +234,10 @@ export const AdminDashboard: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 text-xs font-mono font-bold text-amber-400 uppercase tracking-wider mb-1">
             <Shield className="w-4 h-4" />
-            <span>Master Administration Workspace</span>
+            <span>Master Store Administration</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white">YAM Script Provider Control Center</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Manage products, automated delivery keys, payment methods, and live website branding.</p>
+          <h1 className="text-2xl sm:text-3xl font-black text-white">YAM Fashion Control Center</h1>
+          <p className="text-xs text-slate-400 mt-0.5">Manage fashion inventory, sizes, courier orders, payment methods, and live storefront branding.</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -221,23 +247,27 @@ export const AdminDashboard: React.FC = () => {
               setEditingProductId(null);
               setProdForm({
                 name: '',
-                category: 'Custom Website Scripts',
+                category: "Men's Streetwear",
                 shortDescription: '',
                 detailedDescription: '',
-                regularPrice: 4000,
-                discountedPrice: 2800,
-                version: '1.0.0',
-                compatibility: 'PHP 8.2+, MySQL 8.0',
-                requirements: ['PHP >= 8.2', 'MySQL >= 8.0'],
-                features: ['Automated delivery ready', 'Clean architecture'],
-                installationInstructions: '1. Extract zip\n2. Configure .env\n3. Run migrations',
-                thumbnailUrl: '/src/assets/images/hero_software_showcase_1793805850840.jpg',
+                regularPrice: 3500,
+                discountedPrice: 2500,
+                version: 'M · L · XL',
+                sizes: ['M', 'L', 'XL'],
+                variations: [{ name: 'Classic Black', colorHex: '#18181b', stockStatus: 'In Stock' }],
+                compatibility: '100% Organic Cotton · Relaxed Fit',
+                requirements: ['Chest: M (42"), L (44"), XL (46")', '7-day size exchange'],
+                features: ['Authentic boutique stitching', 'Express delivery ready'],
+                installationInstructions: '1. Cold gentle wash\n2. Do not bleach\n3. Air dry in shade',
+                thumbnailUrl: '/src/assets/images/mens_streetwear_hoodie_1795623236641.jpg',
                 featured: true,
                 published: true,
-                downloadLimit: 5,
+                downloadLimit: 10,
                 accessDurationDays: 365,
-                licenseType: 'Regular License',
+                licenseType: '100% Authentic',
               });
+              setSizesInput('M, L, XL');
+              setVariationsInput('Classic Black, Slate Grey');
               setIsProductModalOpen(true);
             }}
             className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-blue-600/30 flex items-center gap-1.5 transition-all"
@@ -335,7 +365,7 @@ export const AdminDashboard: React.FC = () => {
                   <div className="font-mono text-xl sm:text-2xl font-black text-white">
                     {totalProductsCount}
                   </div>
-                  <span className="text-[10px] text-cyan-400 mt-1 block">In 11 Categories</span>
+                  <span className="text-[10px] text-cyan-400 mt-1 block">In 8 Fashion Categories</span>
                 </div>
 
                 <div className="p-4 bg-slate-900 rounded-2xl border border-slate-800">
@@ -450,13 +480,13 @@ export const AdminDashboard: React.FC = () => {
                       className="p-4 bg-slate-900 rounded-2xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <img src={p.thumbnailUrl} alt={p.name} className="w-16 h-12 rounded-xl object-cover bg-slate-950 shrink-0" />
+                        <img src={p.thumbnailUrl} alt={p.name} className="w-16 h-12 rounded-xl object-cover bg-slate-950 shrink-0" referrerPolicy="no-referrer" />
                         <div className="min-w-0">
                           <h4 className="text-sm font-bold text-white truncate">{p.name}</h4>
                           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-0.5">
                             <span className="text-cyan-400">{p.category}</span>
                             <span>·</span>
-                            <span className="font-mono">v{p.version}</span>
+                            <span className="font-mono">{p.version}</span>
                             <span>·</span>
                             <span className="font-mono font-bold text-white">
                               {settings.currencySymbol}{p.discountedPrice}
@@ -488,6 +518,8 @@ export const AdminDashboard: React.FC = () => {
                           onClick={() => {
                             setEditingProductId(p.id);
                             setProdForm({ ...p });
+                            setSizesInput((p.sizes || []).join(', '));
+                            setVariationsInput((p.variations || []).map(v => v.name).join(', '));
                             setIsProductModalOpen(true);
                           }}
                           className="p-2 text-slate-400 hover:text-white bg-slate-800 rounded-lg transition-colors"
@@ -561,7 +593,7 @@ export const AdminDashboard: React.FC = () => {
                       <ul className="mt-1 space-y-0.5">
                         {order.items.map((it, idx) => (
                           <li key={idx} className="flex justify-between text-slate-300 pl-2">
-                            <span>• {it.productName} (v{it.version})</span>
+                            <span>• {it.productName} ({it.version})</span>
                             <span className="font-mono text-slate-400">{settings.currencySymbol}{it.price}</span>
                           </li>
                         ))}
@@ -1246,7 +1278,7 @@ export const AdminDashboard: React.FC = () => {
             
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900">
               <h3 className="font-bold text-white text-base">
-                {editingProductId ? 'Edit Product Details' : 'Create New Digital Product'}
+                {editingProductId ? 'Edit Fashion Product' : 'Add New Fashion Product'}
               </h3>
               <button
                 type="button"
@@ -1267,29 +1299,26 @@ export const AdminDashboard: React.FC = () => {
                     required
                     value={prodForm.name}
                     onChange={(e) => setProdForm(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder="e.g. NextGen Multi-Vendor Marketplace"
+                    placeholder="e.g. Oversized Heavyweight Street Hoodie"
                     className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label className="text-slate-400 font-medium block mb-1">Product Category</label>
+                  <label className="text-slate-400 font-medium block mb-1">Fashion Category</label>
                   <select
                     value={prodForm.category}
                     onChange={(e: any) => setProdForm(prev => ({ ...prev, category: e.target.value }))}
                     className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-white focus:outline-none"
                   >
-                    <option value="Custom Website Scripts">Custom Website Scripts</option>
-                    <option value="Premium WordPress Themes">Premium WordPress Themes</option>
-                    <option value="Premium WordPress Plugins">Premium WordPress Plugins</option>
-                    <option value="Android Applications">Android Applications</option>
-                    <option value="iOS Applications">iOS Applications</option>
-                    <option value="PHP Scripts">PHP Scripts</option>
-                    <option value="SaaS Software">SaaS Software</option>
-                    <option value="E-commerce Scripts">E-commerce Scripts</option>
-                    <option value="Website Templates">Website Templates</option>
-                    <option value="Source Codes">Source Codes</option>
-                    <option value="Other Digital Products">Other Digital Products</option>
+                    <option value="Men's Streetwear">Men's Streetwear</option>
+                    <option value="Women's Ethnic & Western">Women's Ethnic & Western</option>
+                    <option value="Sneakers & Footwear">Sneakers & Footwear</option>
+                    <option value="Watches & Eyewear">Watches & Eyewear</option>
+                    <option value="Bags & Accessories">Bags & Accessories</option>
+                    <option value="Winter Jackets & Hoodies">Winter Jackets & Hoodies</option>
+                    <option value="Formal & Blazers">Formal & Blazers</option>
+                    <option value="Unisex Activewear">Unisex Activewear</option>
                   </select>
                 </div>
               </div>
@@ -1305,7 +1334,7 @@ export const AdminDashboard: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-slate-400 font-medium block mb-1">Discounted Price (৳)</label>
+                  <label className="text-slate-400 font-medium block mb-1">Offer Price (৳)</label>
                   <input
                     type="number"
                     value={prodForm.discountedPrice}
@@ -1314,7 +1343,7 @@ export const AdminDashboard: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-slate-400 font-medium block mb-1">Version</label>
+                  <label className="text-slate-400 font-medium block mb-1">Available Sizes / Spec</label>
                   <input
                     type="text"
                     value={prodForm.version}
@@ -1323,12 +1352,35 @@ export const AdminDashboard: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-slate-400 font-medium block mb-1">Download Limit</label>
+                  <label className="text-slate-400 font-medium block mb-1">Voucher Limit</label>
                   <input
                     type="number"
                     value={prodForm.downloadLimit}
                     onChange={(e) => setProdForm(prev => ({ ...prev, downloadLimit: Number(e.target.value) }))}
                     className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-white font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-slate-400 font-medium block mb-1">Selectable Sizes (comma separated)</label>
+                  <input
+                    type="text"
+                    value={sizesInput}
+                    onChange={(e) => setSizesInput(e.target.value)}
+                    placeholder="e.g. S, M, L, XL"
+                    className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-white font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="text-slate-400 font-medium block mb-1">Product Variations / Colors (comma separated)</label>
+                  <input
+                    type="text"
+                    value={variationsInput}
+                    onChange={(e) => setVariationsInput(e.target.value)}
+                    placeholder="e.g. Charcoal Noir, Storm Olive"
+                    className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-white"
                   />
                 </div>
               </div>
@@ -1344,7 +1396,7 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-slate-400 font-medium block mb-1">Detailed Technical Documentation</label>
+                <label className="text-slate-400 font-medium block mb-1">Fabric, Styling & Fit Description</label>
                 <textarea
                   rows={4}
                   value={prodForm.detailedDescription}

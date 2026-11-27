@@ -4,11 +4,7 @@ import {
   Phone, 
   Mail, 
   Facebook, 
-  MessageSquare, 
-  CheckCircle2, 
-  ShieldCheck, 
   Send,
-  Layers,
   ArrowRight,
   ExternalLink
 } from 'lucide-react';
@@ -35,13 +31,13 @@ export const ContactPage: React.FC = () => {
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="max-w-3xl mx-auto text-center mb-12">
         <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400">
-          Official Support & Developer Helpline
+          Style Concierge & Order Support
         </span>
         <h1 className="text-3xl sm:text-4xl font-black text-white mt-2">
-          Contact YAM Script Provider
+          Contact {settings.websiteName}
         </h1>
         <p className="text-sm text-slate-400 mt-2">
-          Have questions about custom scripts, mobile source codes, or enterprise licensing? Our core engineering team is available 24/7.
+          Have questions about sizing, fabric care, express courier delivery, or bulk fashion orders? Our customer care team is ready to assist.
         </p>
       </div>
 
@@ -66,7 +62,7 @@ export const ContactPage: React.FC = () => {
                 <span className="text-base font-bold text-white font-mono group-hover:underline">
                   {settings.whatsappNumber}
                 </span>
-                <p className="text-[11px] text-slate-400 mt-0.5">Instant chat, live demo queries & script support.</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">Instant sizing advice, live order tracking & exchange support.</p>
               </div>
             </a>
 
@@ -82,7 +78,7 @@ export const ContactPage: React.FC = () => {
                 <span className="text-sm font-bold text-white group-hover:underline truncate block">
                   {settings.contactEmail}
                 </span>
-                <p className="text-[11px] text-slate-400 mt-0.5">Enterprise contracts and commercial inquiries.</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">Wholesale, corporate gifting, and fashion partnerships.</p>
               </div>
             </a>
 
@@ -98,10 +94,10 @@ export const ContactPage: React.FC = () => {
               <div className="flex-1 min-w-0">
                 <span className="text-xs text-indigo-400 font-mono font-semibold uppercase block">Official Facebook Page</span>
                 <span className="text-sm font-bold text-white group-hover:underline flex items-center gap-1">
-                  <span>Arafat Mazumder (Official)</span>
+                  <span>YAM Fashion Official</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </span>
-                <p className="text-[11px] text-slate-400 mt-0.5">Product launches, coupon giveaways, and updates.</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">New season drops, flash sales, and promo giveaways.</p>
               </div>
             </a>
           </div>
@@ -130,19 +126,19 @@ export const ContactPage: React.FC = () => {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="tanvir@company.com"
+              placeholder="tanvir@example.com"
               className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-blue-500"
             />
           </div>
 
           <div>
-            <label className="text-xs text-slate-400 block mb-1">Message / Script Requirement</label>
+            <label className="text-xs text-slate-400 block mb-1">Message / Sizing or Order Inquiry</label>
             <textarea
               required
               rows={4}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Tell us what you are looking for..."
+              placeholder="Tell us what style or size you are looking for..."
               className="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-blue-500"
             />
           </div>
@@ -157,7 +153,7 @@ export const ContactPage: React.FC = () => {
 
           {sent && (
             <p className="text-xs text-emerald-400 font-medium text-center">
-              Message dispatched! Our team will respond shortly.
+              Message dispatched! Our style team will respond shortly.
             </p>
           )}
         </form>
@@ -171,28 +167,25 @@ export const CategoriesPage: React.FC = () => {
   const { products, setCurrentView, setSelectedCategoryFilter } = useStore();
 
   const categories = [
-    { title: 'Custom Website Scripts', desc: 'Full custom web applications with front and back office codebases.' },
-    { title: 'Premium WordPress Themes', desc: 'High-speed, SEO-tuned Elementor & Gutenberg ready themes.' },
-    { title: 'Premium WordPress Plugins', desc: 'Firewalls, payment gateways, and custom WordPress add-ons.' },
-    { title: 'Android Applications', desc: 'Native Kotlin and Flutter Android source codes with APK releases.' },
-    { title: 'iOS Applications', desc: 'Swift & Flutter iOS source projects configured for App Store deployment.' },
-    { title: 'PHP Scripts', desc: 'Raw, Laravel, CodeIgniter backend engines and REST APIs.' },
-    { title: 'SaaS Software', desc: 'Multi-tenant subscription CRM, invoicing, and agency portals.' },
-    { title: 'E-commerce Scripts', desc: 'Multi-vendor marketplaces, single shops, and digital download carts.' },
-    { title: 'Website Templates', desc: 'Next.js, React, Tailwind, and HTML5 responsive web templates.' },
-    { title: 'Source Codes', desc: 'Algorithmic modules, utility scripts, and automation bots.' },
-    { title: 'Other Digital Products', desc: 'Database dumps, design bundles, and deployment scripts.' },
+    { title: "Men's Streetwear", desc: 'Oversized tees, tactical cargo trousers, puffer jackets, and urban street essentials.' },
+    { title: "Women's Ethnic & Western", desc: 'Embroidered silk kurti sets, festive ensembles, and contemporary boutique silhouettes.' },
+    { title: 'Sneakers & Footwear', desc: 'Limited-drop chunky runners, street trainers, and cushioned everyday sneakers.' },
+    { title: 'Watches & Eyewear', desc: 'Matte stainless steel chronographs and polarized UV400 retro-square sunglasses.' },
+    { title: 'Bags & Accessories', desc: 'Quilted leather crossbody flap bags, structured totes, and signature carryalls.' },
+    { title: 'Winter Jackets & Hoodies', desc: '480 GSM heavyweight acid-wash fleece hoodies and pebble-leather varsity outerwear.' },
+    { title: 'Formal & Blazers', desc: 'Belted merino wool-blend overcoats, tailored suiting layers, and evening outerwear.' },
+    { title: 'Unisex Activewear', desc: 'Breathable athletic sets, relaxed track pants, and performance layering pieces.' },
   ];
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="max-w-2xl mb-8">
         <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400">
-          Catalog Architecture
+          Curated Collections
         </span>
-        <h1 className="text-3xl font-black text-white mt-1">Product Categories</h1>
+        <h1 className="text-3xl font-black text-white mt-1">Fashion Categories</h1>
         <p className="text-xs sm:text-sm text-slate-400 mt-1">
-          Explore our certified digital software solutions organized by technology and target ecosystem.
+          Explore our trending fashion collections organized by style, season, and essentials.
         </p>
       </div>
 
@@ -214,7 +207,7 @@ export const CategoriesPage: React.FC = () => {
                     {cat.title}
                   </h3>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">
-                    {count} products
+                    {count} items
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed">
@@ -223,7 +216,7 @@ export const CategoriesPage: React.FC = () => {
               </div>
 
               <div className="pt-4 flex items-center gap-1 text-xs font-semibold text-blue-400 group-hover:translate-x-1 transition-transform">
-                <span>Browse Category</span>
+                <span>Browse Collection</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </div>
             </div>
@@ -241,32 +234,32 @@ export const AboutPage: React.FC = () => {
     <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
       <div>
         <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400">
-          Company & Vision
+          Brand & Craftsmanship
         </span>
-        <h1 className="text-3xl sm:text-4xl font-black text-white mt-1">About YAM Script Provider</h1>
+        <h1 className="text-3xl sm:text-4xl font-black text-white mt-1">About {settings.websiteName}</h1>
         <p className="text-sm text-slate-400 mt-2 leading-relaxed">
-          YAM Script Provider was founded to eliminate the chaos of untrusted, buggy, and vulnerable digital scripts. We engineer, audit, and distribute high-grade software source codes, WordPress themes, and native mobile apps with an uncompromising focus on code cleanliness and automated delivery.
+          YAM Fashion was created to bring boutique-grade streetwear, handcrafted ethnic wear, limited-drop sneakers, and luxury accessories into one seamless shopping experience with verified fabric quality and rapid nationwide delivery.
         </p>
       </div>
 
       <div className="p-6 bg-slate-900 rounded-3xl border border-slate-800 space-y-4">
-        <h2 className="text-lg font-bold text-white">Our 4 Core Engineering Commitments</h2>
+        <h2 className="text-lg font-bold text-white">Our 4 Core Fashion Promises</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-300">
           <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
-            <strong className="text-white block font-sans text-sm">1. Zero AI Slop & Generic Stubs</strong>
-            <p className="text-slate-400 leading-relaxed">Every script is constructed with genuine logic, working APIs, and production database migrations.</p>
+            <strong className="text-white block font-sans text-sm">1. Authentic Boutique Materials</strong>
+            <p className="text-slate-400 leading-relaxed">Every garment and accessory undergoes multi-point stitching, fabric GSM, and finish inspection prior to dispatch.</p>
           </div>
           <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
-            <strong className="text-white block font-sans text-sm">2. Automated Instant Delivery</strong>
-            <p className="text-slate-400 leading-relaxed">Once payment clears via bKash, Nagad, Rocket, or SSLCommerz, your download bundle and license are created on the spot.</p>
+            <strong className="text-white block font-sans text-sm">2. 24-48h Express Courier</strong>
+            <p className="text-slate-400 leading-relaxed">Confirmed orders via bKash, Nagad, Rocket, or SSLCommerz are packed immediately for rapid doorstep arrival.</p>
           </div>
           <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
-            <strong className="text-white block font-sans text-sm">3. Security Hardening</strong>
-            <p className="text-slate-400 leading-relaxed">All codebases pass rigorous checks for CSRF, SQL Injection, XSS, and unauthorized execution exploits.</p>
+            <strong className="text-white block font-sans text-sm">3. 7-Day Easy Size Exchange</strong>
+            <p className="text-slate-400 leading-relaxed">Ordered the wrong fit? Use your Tracking & Exchange Voucher code to swap sizes effortlessly within 7 days.</p>
           </div>
           <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
-            <strong className="text-white block font-sans text-sm">4. Dedicated Developer Hotline</strong>
-            <p className="text-slate-400 leading-relaxed">Direct WhatsApp assistance ({settings.whatsappNumber}) for installation, server setup, and queries.</p>
+            <strong className="text-white block font-sans text-sm">4. Dedicated Style Concierge</strong>
+            <p className="text-slate-400 leading-relaxed">Direct WhatsApp assistance ({settings.whatsappNumber}) for sizing measurements, order updates, and styling tips.</p>
           </div>
         </div>
       </div>
@@ -278,32 +271,32 @@ export const PolicyPage: React.FC<{ type: 'privacy' | 'terms' }> = ({ type }) =>
   return (
     <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6 text-xs text-slate-300 leading-relaxed">
       <div>
-        <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400">Legal Agreement</span>
+        <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400">Store Policies</span>
         <h1 className="text-3xl font-black text-white mt-1">
-          {type === 'privacy' ? 'Privacy & Data Protection Policy' : 'Terms & Conditions of Digital Product License'}
+          {type === 'privacy' ? 'Privacy & Data Protection Policy' : 'Terms, Delivery & Exchange Policy'}
         </h1>
         <p className="text-xs text-slate-400 mt-1">Effective Date: November 2026</p>
       </div>
 
       <div className="p-6 bg-slate-900 rounded-3xl border border-slate-800 space-y-4">
-        <h2 className="text-sm font-bold text-white">1. Software License Terms</h2>
+        <h2 className="text-sm font-bold text-white">1. Product Authenticity & Pricing</h2>
         <p>
-          All digital products, source codes, themes, plugins, and mobile packages purchased on YAM Script Provider are protected by international copyright laws. A Regular License grants non-exclusive, worldwide rights to deploy the software for one single commercial or personal client installation.
+          All apparel, footwear, watches, and accessories listed on YAM Fashion are verified authentic stock. Product photography represents true color and texture under studio lighting.
         </p>
 
-        <h2 className="text-sm font-bold text-white">2. Automated Delivery & Download Restrictions</h2>
+        <h2 className="text-sm font-bold text-white">2. Express Shipping & Order Tracking</h2>
         <p>
-          Digital downloads are dispatched instantly following verified payment callbacks from bKash, Nagad, Rocket, or SSLCommerz. Signed download links are bound to your user account and are subject to the product's configurable download quota to prevent unauthorized scraping and redistribution.
+          Orders confirmed via bKash, Nagad, Rocket, or SSLCommerz are dispatched within 24 hours inside Dhaka Metro and 24-48 hours nationwide with an official tracking voucher code.
         </p>
 
-        <h2 className="text-sm font-bold text-white">3. Refund Policy on Digital Goods</h2>
+        <h2 className="text-sm font-bold text-white">3. 7-Day Size Exchange & Return Policy</h2>
         <p>
-          Due to the irrevocable nature of digital source codes, refunds are issued strictly in the event that a script has an irremediable defect confirmed by our technical team within 7 days of purchase.
+          Unworn items with original hangtags and packaging intact are eligible for size exchange or replacement within 7 days of delivery using your Tracking Voucher Code.
         </p>
 
         <h2 className="text-sm font-bold text-white">4. Data Privacy & Payment Integrity</h2>
         <p>
-          YAM Script Provider does not store private banking PINs or OTPs. All gateway verifications take place through authorized merchant API hooks. We protect user accounts using cryptographic password hashing and SSL/TLS transport layer security.
+          YAM Fashion never stores private mobile banking PINs or OTPs. All checkout authorizations happen through secure merchant payment channels.
         </p>
       </div>
     </div>

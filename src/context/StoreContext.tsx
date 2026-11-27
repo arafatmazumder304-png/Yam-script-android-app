@@ -33,9 +33,25 @@ import {
   INITIAL_WALLET_TRANSACTIONS
 } from '../data/initialData';
 import { triggerDigitalDownload } from '../utils/fileDownloader';
+import {
+  auth,
+  googleProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+  syncGoogleUserProfile,
+  updateFirestoreUserProfile
+} from '../firebase';
 
-interface CartItem {
+export interface CartItem {
   product: Product;
+  selectedSize?: string;
+  selectedVariation?: string;
+}
+
+export interface ProductSelectionOptions {
+  selectedSize?: string;
+  selectedVariation?: string;
 }
 
 export type ViewType = 
@@ -55,9 +71,14 @@ export type ViewType =
 
 interface StoreContextType {
   currentUser: User | null;
+  isFirebaseAuthLoading: boolean;
+  authError: string | null;
+  clearAuthError: () => void;
+  loginWithGoogle: () => Promise<boolean>;
+  updateUserProfile: (updates: { name?: string; phone?: string }) => Promise<void>;
   login: (email: string, role?: UserRole) => void;
   register: (name: string, email: string, phone: string) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
   switchRole: (role: UserRole) => void;
   
   settings: WebsiteSettings;
@@ -101,6 +122,8 @@ interface StoreContextType {
     customerInfo: { name: string; email: string; phone: string };
     items: Product[];
     couponCode?: string;
+    selectedSize?: string;
+    selectedVariation?: string;
   }) => Promise<{ success: boolean; order: Order; purchasedItems: PurchasedProduct[] }>;
 
   tickets: SupportTicket[];
@@ -119,18 +142,17 @@ interface StoreContextType {
   setActiveProductDetail: (prod: Product | null) => void;
   checkoutItem: Product | null;
   setCheckoutItem: (prod: Product | null) => void;
+  checkoutOptions: ProductSelectionOptions | null;
+  setCheckoutOptions: (opts: ProductSelectionOptions | null) => void;
   completedOrder: Order | null;
   setCompletedOrder: (order: Order | null) => void;
   isAuthModalOpen: boolean;
   setIsAuthModalOpen: (open: boolean) => void;
-  // App Install PWA Modal
-  isInstallModalOpen: boolean;
-  setIsInstallModalOpen: (open: boolean) => void;
 
   // Cart & Wishlist
   cart: CartItem[];
-  addToCart: (product: Product) => void;
-  removeFromCart: (productId: string) => void;
+  addToCart: (product: Product, options?: ProductSelectionOptions) => void;
+  removeFromCart: (productId: string, selectedSize?: string, selectedVariation?: string) => void;
   clearCart: () => void;
   wishlist: string[];
   toggleWishlist: (productId: string) => void;
@@ -138,7 +160,7 @@ interface StoreContextType {
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
-const STORAGE_PREFIX = 'yam_marketplace_v1_';
+const STORAGE_PREFIX = 'yam_fashion_v2_';
 
 function loadFromStorage<T>(key: string, defaultValue: T): T {
   try {
@@ -237,9 +259,38 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('All');
   const [activeProductDetail, setActiveProductDetail] = useState<Product | null>(null);
   const [checkoutItem, setCheckoutItem] = useState<Product | null>(null);
+  const [checkoutOptions, setCheckoutOptions] = useState<ProductSelectionOptions | null>(null);
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
-  const [isInstallModalOpen, setIsInstallModalOpen] = useState<boolean>(false);
+  const [isFirebaseAuthLoading, setIsFirebaseAuthLoading] = useState<boolean>(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const clearAuthError = () => setAuthError(null);
+
+  // Subscribe to Firebase Authentication state changes
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        try {
+          const syncedUser = await syncGoogleUserProfile(firebaseUser);
+          setCurrentUser(syncedUser);
+        } catch (err) {
+          console.error('Failed to sync Google profile:', err);
+          setCurrentUser({
+            id: firebaseUser.uid,
+            name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'YAM Shopper',
+            email: firebaseUser.email || '',
+            phone: firebaseUser.phoneNumber || undefined,
+            role: 'customer',
+            avatarUrl: firebaseUser.photoURL || '/default_user_pfp.jpeg',
+            createdAt: new Date().toISOString().split('T')[0],
+          });
+        }
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   // Sync to localStorage
   useEffect(() => { saveToStorage('user', currentUser); }, [currentUser]);
@@ -321,10 +372,50 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [settings.primaryColor, settings.accentColor, settings.secondaryColor]);
 
   // Auth operations
+  const loginWithGoogle = async (): Promise<boolean> => {
+    setAuthError(null);
+    setIsFirebaseAuthLoading(true);
+    try {
+      const credential = await signInWithPopup(auth, googleProvider);
+      const syncedUser = await syncGoogleUserProfile(credential.user);
+      setCurrentUser(syncedUser);
+      setIsAuthModalOpen(false);
+      return true;
+    } catch (error: any) {
+      const code = error?.code || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setAuthError('Google sign-in was cancelled. Please try again.');
+      } else if (code === 'auth/popup-blocked') {
+        setAuthError('Sign-in popup was blocked by your browser. Please allow popups and try again.');
+      } else if (code === 'auth/unauthorized-domain') {
+        setAuthError('This domain is not authorized in Firebase Auth settings.');
+      } else {
+        setAuthError(error?.message || 'Unable to sign in with Google right now. Please try again.');
+      }
+      return false;
+    } finally {
+      setIsFirebaseAuthLoading(false);
+    }
+  };
+
+  const updateUserProfile = async (updates: { name?: string; phone?: string }) => {
+    if (!currentUser) return;
+    const nextUser: User = {
+      ...currentUser,
+      ...(updates.name !== undefined && updates.name.trim() ? { name: updates.name.trim() } : {}),
+      ...(updates.phone !== undefined ? { phone: updates.phone.trim() } : {}),
+    };
+    setCurrentUser(nextUser);
+    if (auth.currentUser && auth.currentUser.uid === currentUser.id) {
+      await updateFirestoreUserProfile(currentUser.id, updates);
+    }
+  };
+
   const login = (email: string, role: UserRole = 'customer') => {
     if (
       role === 'admin' || 
       email.toLowerCase() === 'arafatmazumder304@gmail.com' ||
+      email.toLowerCase() === 'sadiya84999@gmail.com' ||
       email.toLowerCase().includes('admin')
     ) {
       setCurrentUser(INITIAL_ADMIN_USER);
@@ -357,7 +448,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setIsAuthModalOpen(false);
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      if (auth.currentUser) {
+        await signOut(auth);
+      }
+    } catch (err) {
+      console.error('Firebase signOut error:', err);
+    }
     setCurrentUser(null);
     setCurrentView('home');
   };
@@ -508,15 +606,28 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     customerInfo,
     items,
     couponCode,
+    selectedSize,
+    selectedVariation,
   }: {
     paymentMethod: PaymentMethod;
     transactionId: string;
     customerInfo: { name: string; email: string; phone: string };
     items: Product[];
     couponCode?: string;
+    selectedSize?: string;
+    selectedVariation?: string;
   }): Promise<{ success: boolean; order: Order; purchasedItems: PurchasedProduct[] }> => {
+    const getUnitPricing = (p: Product) => {
+      const chosenSize = selectedSize || p.sizes?.[0];
+      const chosenVarName = selectedVariation || p.variations?.[0]?.name;
+      const matchedVar = p.variations?.find(v => v.name === chosenVarName);
+      const unitPrice = p.discountedPrice + (matchedVar?.priceDelta || 0);
+      const variantLabel = [chosenSize, chosenVarName].filter(Boolean).join(' · ') || p.version;
+      return { chosenSize, chosenVarName, unitPrice, variantLabel };
+    };
+
     // 1. Calculate totals
-    const subtotal = items.reduce((sum, item) => sum + item.discountedPrice, 0);
+    const subtotal = items.reduce((sum, item) => sum + getUnitPricing(item).unitPrice, 0);
     let discountAmount = 0;
     if (couponCode) {
       const couponRes = applyCoupon(couponCode, subtotal);
@@ -542,13 +653,18 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       customerName: customerInfo.name,
       customerEmail: customerInfo.email,
       customerPhone: customerInfo.phone,
-      items: items.map(p => ({
-        productId: p.id,
-        productName: p.name,
-        price: p.discountedPrice,
-        category: p.category,
-        version: p.version,
-      })),
+      items: items.map(p => {
+        const { chosenSize, chosenVarName, unitPrice, variantLabel } = getUnitPricing(p);
+        return {
+          productId: p.id,
+          productName: p.name,
+          price: unitPrice,
+          category: p.category,
+          version: variantLabel,
+          selectedSize: chosenSize,
+          selectedVariation: chosenVarName,
+        };
+      }),
       subtotal,
       discountAmount,
       couponCode,
@@ -558,21 +674,22 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       status: 'completed',
       createdAt: new Date().toISOString(),
       paymentVerifiedAt: new Date().toISOString(),
-      notes: `Automated instant payment verification through ${paymentMethod} gateway callback.`,
+      notes: `Express fashion order confirmed via ${paymentMethod} payment verification.`,
     };
 
-    // 3. Automated Instant Product Delivery to Customer Account
+    // 3. Automated Order Tracking & Exchange Voucher Provisioning
     const newPurchasedItems: PurchasedProduct[] = items.map((prod, idx) => {
       const randomKey = Math.random().toString(36).substring(2, 6).toUpperCase();
       const randomKey2 = Math.random().toString(36).substring(2, 6).toUpperCase();
       const randomKey3 = Math.random().toString(36).substring(2, 6).toUpperCase();
-      const licenseKey = `YAM-${prod.category.substring(0, 3).toUpperCase()}-${randomKey}-${randomKey2}-${randomKey3}`;
+      const licenseKey = `YAM-TRK-${randomKey}-${randomKey2}-${randomKey3}`;
+      const { variantLabel } = getUnitPricing(prod);
 
       const expires = new Date();
       if (prod.accessDurationDays > 0) {
         expires.setDate(expires.getDate() + prod.accessDurationDays);
       } else {
-        expires.setFullYear(expires.getFullYear() + 10); // lifetime
+        expires.setFullYear(expires.getFullYear() + 10);
       }
 
       return {
@@ -581,8 +698,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         userId,
         productId: prod.id,
         productName: prod.name,
-        productVersion: prod.version,
-        downloadToken: `tok_sec_${Date.now()}_${Math.random().toString(36).substring(2, 10)}`,
+        productVersion: variantLabel,
+        downloadToken: `trk_sec_${Date.now()}_${Math.random().toString(36).substring(2, 10)}`,
         tokenExpiresAt: expires.toISOString(),
         downloadLimit: prod.downloadLimit,
         downloadCount: 0,
@@ -672,8 +789,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const curBal = prev?.walletBalance ?? 0;
       return prev ? { ...prev, walletBalance: curBal + amount } : {
         id: userId,
-        name: 'Dev Customer',
-        email: 'customer@yamscript.com',
+        name: 'Fashion Member',
+        email: 'customer@yamfashion.com',
         role: 'customer',
         walletBalance: amount,
         createdAt: new Date().toISOString(),
@@ -748,8 +865,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
     setDownloadLogs(prev => [successLog, ...prev]);
 
-    // Trigger actual download bundle
-    const customer = currentUser?.name || 'Licensed Developer';
+    // Trigger invoice & exchange voucher download
+    const customer = currentUser?.name || 'Valued Shopper';
     triggerDigitalDownload(item.productName, item.productVersion, item.licenseKey, item.orderId, customer);
 
     return { success: true };
@@ -791,7 +908,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const replyTicket = (ticketId: string, text: string) => {
     const isSenderAdmin = currentUser?.role === 'admin';
     const sender = isSenderAdmin ? 'support' : 'customer';
-    const senderName = currentUser?.name || (isSenderAdmin ? 'YAM Senior Engineer' : 'Customer');
+    const senderName = currentUser?.name || (isSenderAdmin ? 'YAM Style Concierge' : 'Customer');
 
     setTickets(prev => prev.map(t => {
       if (t.id === ticketId) {
@@ -820,15 +937,37 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   // Cart & Wishlist
-  const addToCart = (product: Product) => {
+  const addToCart = (product: Product, options?: ProductSelectionOptions) => {
+    const selectedSize = options?.selectedSize || product.sizes?.[0];
+    const selectedVariation = options?.selectedVariation || product.variations?.[0]?.name;
     setCart(prev => {
-      if (prev.some(item => item.product.id === product.id)) return prev;
-      return [...prev, { product }];
+      if (
+        prev.some(
+          item =>
+            item.product.id === product.id &&
+            item.selectedSize === selectedSize &&
+            item.selectedVariation === selectedVariation
+        )
+      ) {
+        return prev;
+      }
+      return [...prev, { product, selectedSize, selectedVariation }];
     });
   };
 
-  const removeFromCart = (productId: string) => {
-    setCart(prev => prev.filter(item => item.product.id !== productId));
+  const removeFromCart = (productId: string, selectedSize?: string, selectedVariation?: string) => {
+    setCart(prev =>
+      prev.filter(item => {
+        if (selectedSize !== undefined || selectedVariation !== undefined) {
+          return !(
+            item.product.id === productId &&
+            item.selectedSize === selectedSize &&
+            item.selectedVariation === selectedVariation
+          );
+        }
+        return item.product.id !== productId;
+      })
+    );
   };
 
   const clearCart = () => setCart([]);
@@ -842,6 +981,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   return (
     <StoreContext.Provider value={{
       currentUser,
+      isFirebaseAuthLoading,
+      authError,
+      clearAuthError,
+      loginWithGoogle,
+      updateUserProfile,
       login,
       register,
       logout,
@@ -887,12 +1031,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setActiveProductDetail,
       checkoutItem,
       setCheckoutItem,
+      checkoutOptions,
+      setCheckoutOptions,
       completedOrder,
       setCompletedOrder,
       isAuthModalOpen,
       setIsAuthModalOpen,
-      isInstallModalOpen,
-      setIsInstallModalOpen,
       cart,
       addToCart,
       removeFromCart,

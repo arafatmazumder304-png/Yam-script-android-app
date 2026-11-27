@@ -51,23 +51,23 @@ export const OrderSuccessModal: React.FC = () => {
             <CheckCircle2 className="w-10 h-10" />
           </div>
           <span className="text-xs font-mono font-bold tracking-wider text-emerald-400 uppercase">
-            PAYMENT VERIFIED · INSTANT DELIVERY ACTIVE
+            PAYMENT VERIFIED · EXPRESS DISPATCH SCHEDULED
           </span>
           <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
-            Order Complete #{order.orderNumber}
+            Order Confirmed #{order.orderNumber}
           </h2>
           <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-md mx-auto">
-            Your payment via <strong className="text-white">{order.paymentMethod}</strong> (TRX: <span className="font-mono text-cyan-400">{order.transactionId}</span>) has been verified by the automated system.
+            Your payment via <strong className="text-white">{order.paymentMethod}</strong> (TRX: <span className="font-mono text-cyan-400">{order.transactionId}</span>) is verified. Your fashion order is ready for courier dispatch.
           </p>
         </div>
 
-        {/* Order Details & Instant Product Download Access */}
+        {/* Order Details & Instant Invoice / Tracking Access */}
         <div className="p-6 space-y-5">
           
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
               <PackageCheck className="w-4 h-4 text-cyan-400" />
-              <span>Purchased Digital Scripts & License Keys</span>
+              <span>Ordered Fashion Items & Tracking Voucher</span>
             </h4>
 
             {items.map(item => (
@@ -79,36 +79,36 @@ export const OrderSuccessModal: React.FC = () => {
                   <div>
                     <h5 className="text-sm font-bold text-white">{item.productName}</h5>
                     <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
-                      <span className="font-mono">Version v{item.productVersion}</span>
+                      <span className="font-mono">Variant: {item.productVersion}</span>
                       <span>·</span>
-                      <span>Quota: {item.downloadCount} / {item.downloadLimit > 0 ? item.downloadLimit : '∞'} used</span>
+                      <span>7-Day Easy Size Exchange Active</span>
                     </div>
                   </div>
 
-                  {/* Immediate Download Button */}
+                  {/* Invoice Download Button */}
                   <button
                     type="button"
                     onClick={() => downloadProduct(item.id)}
                     className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs rounded-xl shadow-md shadow-blue-600/30 flex items-center justify-center gap-2 transition-all active:scale-95 shrink-0"
                   >
                     <Download className="w-4 h-4" />
-                    <span>Download Package (.ZIP)</span>
+                    <span>Download Invoice</span>
                   </button>
                 </div>
 
-                {/* License Key Display */}
+                {/* Tracking / Exchange Voucher Code Display */}
                 <div className="p-2.5 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2 min-w-0">
                     <Key className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                     <span className="text-slate-400 font-mono text-[11px] truncate">
-                      License Key: <strong className="text-amber-300">{item.licenseKey}</strong>
+                      Tracking / Exchange Code: <strong className="text-amber-300">{item.licenseKey}</strong>
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => copyLicense(item.licenseKey)}
                     className="p-1 text-slate-400 hover:text-white rounded transition-colors shrink-0"
-                    title="Copy License Key"
+                    title="Copy Tracking Code"
                   >
                     {copiedKey === item.licenseKey ? (
                       <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -139,7 +139,7 @@ export const OrderSuccessModal: React.FC = () => {
             </div>
             <div className="flex justify-between text-slate-400">
               <span>Delivery Status:</span>
-              <span className="text-emerald-400 font-medium">Automatic Instant Fulfill</span>
+              <span className="text-emerald-400 font-medium">Express Dispatch (24-48h)</span>
             </div>
           </div>
 
@@ -149,7 +149,7 @@ export const OrderSuccessModal: React.FC = () => {
               type="button"
               onClick={() => {
                 setCompletedOrder(null);
-                setCurrentView('customer_dashboard');
+                setCurrentView('my_orders');
               }}
               className="py-3 bg-slate-900 hover:bg-slate-800 text-slate-200 hover:text-white font-semibold text-xs sm:text-sm rounded-xl border border-slate-800 transition-colors text-center"
             >

@@ -24,22 +24,19 @@ export interface WalletTransaction {
 }
 
 export type ProductCategory = 
-  | 'Custom Website Scripts'
-  | 'Premium WordPress Themes'
-  | 'Premium WordPress Plugins'
-  | 'Android Applications'
-  | 'iOS Applications'
-  | 'PHP Scripts'
-  | 'SaaS Software'
-  | 'E-commerce Scripts'
-  | 'Website Templates'
-  | 'Source Codes'
-  | 'Other Digital Products';
+  | "Men's Streetwear"
+  | "Women's Ethnic & Western"
+  | 'Sneakers & Footwear'
+  | 'Watches & Eyewear'
+  | 'Bags & Accessories'
+  | 'Winter Jackets & Hoodies'
+  | 'Formal & Blazers'
+  | 'Unisex Activewear';
 
 export interface ProductFile {
   fileName: string;
   fileSize: string;
-  fileType: string; // zip, rar, tar.gz
+  fileType: string;
   version: string;
   externalDownloadUrl?: string;
   sampleCodeSnippet?: string;
@@ -55,6 +52,13 @@ export interface Review {
   verifiedPurchase: boolean;
 }
 
+export interface ProductVariation {
+  name: string;
+  colorHex?: string;
+  priceDelta?: number;
+  stockStatus?: 'In Stock' | 'Low Stock';
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -67,21 +71,23 @@ export interface Product {
   featured: boolean;
   published: boolean;
   bestSeller?: boolean;
-  version: string;
-  compatibility: string; // e.g. "PHP 8.1+, MySQL 8, Laravel 11"
-  requirements: string[];
-  features: string[];
-  installationInstructions: string;
-  demoUrl?: string;
+  version: string; // Size / Edition badge (e.g. 'M · L · XL' or 'EU 40-44')
+  sizes?: string[]; // Selectable sizes on product page
+  variations?: ProductVariation[]; // Selectable colors / styles / editions
+  compatibility: string; // Fabric, Fit & Sizing summary
+  requirements: string[]; // Size & Fit details
+  features: string[]; // Material & Style highlights
+  installationInstructions: string; // Wash, Care & Exchange Policy
+  demoUrl?: string; // Lookbook / Size Chart URL
   thumbnailUrl: string;
   galleryImages: string[];
   rating: number;
   reviewsCount: number;
   salesCount: number;
   files: ProductFile[];
-  downloadLimit: number; // e.g. 5 or -1 for unlimited
-  accessDurationDays: number; // e.g. 365 or -1 for lifetime
-  licenseType: 'Regular License' | 'Extended Commercial License';
+  downloadLimit: number;
+  accessDurationDays: number;
+  licenseType: '100% Authentic' | 'Limited Edition';
   lastUpdated: string;
 }
 
@@ -95,6 +101,8 @@ export interface OrderItem {
   price: number;
   category: string;
   version: string;
+  selectedSize?: string;
+  selectedVariation?: string;
 }
 
 export interface Order {
@@ -130,7 +138,7 @@ export interface PurchasedProduct {
   downloadCount: number;
   purchaseDate: string;
   lastDownloadedAt?: string;
-  licenseKey: string;
+  licenseKey: string; // Order Tracking & Exchange Voucher Code
 }
 
 export interface DownloadLog {
@@ -187,7 +195,7 @@ export interface SupportTicket {
   userName: string;
   userEmail: string;
   subject: string;
-  department: 'Sales' | 'Technical Support' | 'License Issue' | 'Billing';
+  department: 'Order Status' | 'Size & Exchange' | 'Returns & Refund' | 'Billing';
   priority: 'low' | 'medium' | 'high';
   status: 'open' | 'in_progress' | 'answered' | 'closed';
   createdAt: string;
