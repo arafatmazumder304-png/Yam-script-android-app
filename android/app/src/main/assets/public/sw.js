@@ -131,6 +131,9 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/aistudio/images__3__fbab7b00.jpeg",
     "revision": null
   }, {
+    "url": "assets/aistudio/Screenshot_20261128-004316_53941c4a.png",
+    "revision": null
+  }, {
     "url": "assets/aistudio/Screenshot_20261127-235437_3_e46e40b9.jpg",
     "revision": null
   }, {
