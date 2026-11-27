@@ -4,48 +4,47 @@ import sharp from 'sharp';
 
 async function generateIcons() {
   const publicDir = path.resolve('public');
-  const iconSvgPath = path.join(publicDir, 'icon.svg');
-  const maskableSvgPath = path.join(publicDir, 'icon-maskable.svg');
+  const logoPath = path.join(publicDir, 'assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png');
+  const logoBuffer = fs.readFileSync(logoPath);
 
-  const iconSvgBuffer = fs.readFileSync(iconSvgPath);
-  const maskableSvgBuffer = fs.readFileSync(maskableSvgPath);
+  console.log('Generating PWA icons from custom logo...');
 
-  console.log('Generating PWA icons...');
-
-  // 192x192
-  await sharp(iconSvgBuffer)
-    .resize(192, 192)
+  await sharp(logoBuffer)
+    .resize(192, 192, { fit: 'cover' })
     .png()
     .toFile(path.join(publicDir, 'pwa-192x192.png'));
-  console.log('Generated pwa-192x192.png');
 
-  // 512x512
-  await sharp(iconSvgBuffer)
-    .resize(512, 512)
+  await sharp(logoBuffer)
+    .resize(512, 512, { fit: 'cover' })
     .png()
     .toFile(path.join(publicDir, 'pwa-512x512.png'));
-  console.log('Generated pwa-512x512.png');
 
-  // 512x512 maskable
-  await sharp(maskableSvgBuffer)
-    .resize(512, 512)
+  const innerLogo = await sharp(logoBuffer)
+    .resize(390, 390, { fit: 'contain' })
+    .png()
+    .toBuffer();
+
+  await sharp({
+    create: {
+      width: 512,
+      height: 512,
+      channels: 4,
+      background: { r: 10, g: 10, b: 12, alpha: 1 }
+    }
+  })
+    .composite([{ input: innerLogo, gravity: 'center' }])
     .png()
     .toFile(path.join(publicDir, 'pwa-maskable-512x512.png'));
-  console.log('Generated pwa-maskable-512x512.png');
 
-  // apple-touch-icon (180x180)
-  await sharp(iconSvgBuffer)
-    .resize(180, 180)
+  await sharp(logoBuffer)
+    .resize(180, 180, { fit: 'cover' })
     .png()
     .toFile(path.join(publicDir, 'apple-touch-icon.png'));
-  console.log('Generated apple-touch-icon.png');
 
-  // favicon.ico (or favicon.png)
-  await sharp(iconSvgBuffer)
-    .resize(64, 64)
+  await sharp(logoBuffer)
+    .resize(64, 64, { fit: 'cover' })
     .png()
     .toFile(path.join(publicDir, 'favicon.ico'));
-  console.log('Generated favicon.ico');
 
   console.log('All icons generated successfully!');
 }

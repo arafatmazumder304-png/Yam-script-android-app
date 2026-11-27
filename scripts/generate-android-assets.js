@@ -3,8 +3,8 @@ import path from 'path';
 import sharp from 'sharp';
 
 const resDir = path.resolve('android/app/src/main/res');
-const iconSvg = fs.readFileSync(path.resolve('public/icon.svg'));
-const maskableSvg = fs.readFileSync(path.resolve('public/icon-maskable.svg'));
+const logoPath = path.resolve('public/assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png');
+const logoBufferInput = fs.readFileSync(logoPath);
 
 const mipmaps = [
   { folder: 'mipmap-mdpi', size: 48, fgSize: 108 },
@@ -29,23 +29,54 @@ const splashFolders = [
 ];
 
 async function generate() {
-  console.log('Generating Android mipmap launcher icons...');
+  console.log('Generating Android mipmap launcher icons from custom logo...');
   for (const m of mipmaps) {
     const dir = path.join(resDir, m.folder);
     fs.mkdirSync(dir, { recursive: true });
 
-    await sharp(iconSvg).resize(m.size, m.size).png().toFile(path.join(dir, 'ic_launcher.png'));
-    await sharp(maskableSvg).resize(m.size, m.size).png().toFile(path.join(dir, 'ic_launcher_round.png'));
-    await sharp(maskableSvg).resize(m.fgSize, m.fgSize).png().toFile(path.join(dir, 'ic_launcher_foreground.png'));
+    await sharp(logoBufferInput)
+      .resize(m.size, m.size, { fit: 'cover' })
+      .png()
+      .toFile(path.join(dir, 'ic_launcher.png'));
+
+    const roundCircleMask = Buffer.from(
+      `<svg width="${m.size}" height="${m.size}"><circle cx="${m.size / 2}" cy="${m.size / 2}" r="${m.size / 2}" fill="#fff"/></svg>`
+    );
+    await sharp(logoBufferInput)
+      .resize(m.size, m.size, { fit: 'cover' })
+      .composite([{ input: roundCircleMask, blend: 'dest-in' }])
+      .png()
+      .toFile(path.join(dir, 'ic_launcher_round.png'));
+
+    const safeLogoSize = Math.round(m.fgSize * 0.72);
+    const fgLogo = await sharp(logoBufferInput)
+      .resize(safeLogoSize, safeLogoSize, { fit: 'contain' })
+      .png()
+      .toBuffer();
+
+    await sharp({
+      create: {
+        width: m.fgSize,
+        height: m.fgSize,
+        channels: 4,
+        background: { r: 10, g: 10, b: 12, alpha: 0 }
+      }
+    })
+      .composite([{ input: fgLogo, gravity: 'center' }])
+      .png()
+      .toFile(path.join(dir, 'ic_launcher_foreground.png'));
   }
 
-  console.log('Generating Android dark navy splash screens...');
+  console.log('Generating Android dark splash screens from custom logo...');
   for (const s of splashFolders) {
     const dir = path.join(resDir, s.folder);
     if (!fs.existsSync(dir)) continue;
 
-    const logoSize = Math.round(Math.min(s.width, s.height) * 0.28);
-    const logoBuffer = await sharp(iconSvg).resize(logoSize, logoSize).png().toBuffer();
+    const logoSize = Math.round(Math.min(s.width, s.height) * 0.36);
+    const logoBuffer = await sharp(logoBufferInput)
+      .resize(logoSize, logoSize, { fit: 'contain' })
+      .png()
+      .toBuffer();
 
     await sharp({
       create: {

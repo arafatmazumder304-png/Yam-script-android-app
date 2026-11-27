@@ -1,4 +1,4 @@
-package com.yamscripts.app;
+package com.yamcloth.app;
 
 import android.app.Dialog;
 import android.content.DialogInterface;
@@ -53,7 +53,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Apply dark navy status & navigation bar styling matching YAM Fashion
+        // Apply dark navy status & navigation bar styling matching YAM FASHION
         getWindow().setStatusBarColor(Color.parseColor("#080D1A"));
         getWindow().setNavigationBarColor(Color.parseColor("#080D1A"));
         WindowInsetsControllerCompat insetsController =

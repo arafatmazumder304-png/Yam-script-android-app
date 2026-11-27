@@ -14,9 +14,9 @@ export default defineConfig(() => {
         includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icon.svg', 'default_user_pfp.jpeg'],
         manifest: {
           id: '/',
-          name: 'YAM Script Provider',
-          short_name: 'YAM Scripts',
-          description: 'Commercial-grade marketplace for premium website scripts, source codes, and digital products.',
+          name: 'YAM FASHION',
+          short_name: 'YAM FASHION',
+          description: 'Curated fashion e-commerce store for trending streetwear, ethnic wear, sneakers, watches, and accessories.',
           theme_color: '#080d1a',
           background_color: '#080d1a',
           display: 'standalone',

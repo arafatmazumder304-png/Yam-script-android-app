@@ -71,10 +71,12 @@ export const Header: React.FC = () => {
             onClick={() => navigateTo('home')}
             className="flex items-center gap-3 cursor-pointer select-none group"
           >
-            {/* Custom Monogram Emblem */}
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-indigo-700 flex items-center justify-center font-black text-white text-lg tracking-wider shadow-lg shadow-indigo-600/30 group-hover:scale-105 transition-transform duration-200 border border-indigo-400/30">
-              <span className="font-mono text-xl">Y</span>
-            </div>
+            {/* Custom App Logo Emblem */}
+            <img
+              src="/assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png"
+              alt="YAM FASHION"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover shadow-lg shadow-rose-900/30 group-hover:scale-105 transition-transform duration-200 border border-slate-700/80"
+            />
             
             {/* Brand Title */}
             <div className="flex flex-col">

@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.yamscripts.app',
-  appName: 'YAM Scripts',
+  appId: 'com.yamcloth.app',
+  appName: 'YAM FASHION',
   webDir: 'dist',
   server: {
     androidScheme: 'https',
