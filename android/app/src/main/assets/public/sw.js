@@ -87,7 +87,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "c19cc3cca68917a9b5f7142b92d44894"
   }, {
     "url": "index.html",
-    "revision": "b12f6c1f49d61eae9cb5e1e04c322aa2"
+    "revision": "d9fd97e4ab458d156832fb56ab3deee6"
   }, {
     "url": "icon.svg",
     "revision": "b6d1e8694b5d5489be8a98944f67620b"
@@ -107,13 +107,34 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/workbox-window.prod.es5-Bd17z0YL.js",
     "revision": null
   }, {
-    "url": "assets/index-BwLb0mLq.css",
+    "url": "assets/womens_designer_fashion_1795623237199-Dxg3UpL9.jpg",
     "revision": null
   }, {
-    "url": "assets/index-BsIQenS8.js",
+    "url": "assets/urban_chunky_sneakers_1795623238200-B-Zo_Zzq.jpg",
+    "revision": null
+  }, {
+    "url": "assets/mens_streetwear_hoodie_1795623236641-D5cLum4a.jpg",
+    "revision": null
+  }, {
+    "url": "assets/luxury_watch_accessories_1795623237867-DBuNZhV1.jpg",
+    "revision": null
+  }, {
+    "url": "assets/index-DwzfFSZB.css",
+    "revision": null
+  }, {
+    "url": "assets/index-BVpOdHgo.js",
+    "revision": null
+  }, {
+    "url": "assets/fashion_hero_lookbook_1795623236431-BDOifok7.jpg",
     "revision": null
   }, {
     "url": "assets/aistudio/images__3__fbab7b00.jpeg",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/Screenshot_20261127-235437_3_e46e40b9.jpg",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/Screenshot_20261127-235437_2_35957a4e.jpg",
     "revision": null
   }, {
     "url": "assets/aistudio/Screenshot_20261106-143628_257e6c02.png",

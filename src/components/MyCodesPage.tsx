@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
+import defaultFashionImg from '../assets/images/fashion_hero_lookbook_1795623236431.jpg';
 import { 
   FileCode, 
   Code2, 
@@ -134,7 +135,7 @@ export const MyCodesPage: React.FC = () => {
 
             {filteredPurchases.map(purchase => {
               const productDetails = products.find(p => p.id === purchase.productId);
-              const thumbnail = productDetails?.thumbnailUrl || '/src/assets/images/fashion_hero_lookbook_1795623236431.jpg';
+              const thumbnail = productDetails?.thumbnailUrl || defaultFashionImg;
               const remainingDownloads = Math.max(0, purchase.downloadLimit - purchase.downloadCount);
 
               return (

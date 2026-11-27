@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
+import defaultFashionImg from '../assets/images/fashion_hero_lookbook_1795623236431.jpg';
 import { 
   List, 
   ShoppingBag, 
@@ -194,7 +195,7 @@ export const MyOrdersPage: React.FC = () => {
                           (p.orderId === order.id && p.productId === item.productId) ||
                           (p.productId === item.productId && (p.userId === currentUser?.id || currentUser?.role === 'admin'))
                       );
-                      const thumbnail = productDetails?.thumbnailUrl || '/src/assets/images/fashion_hero_lookbook_1795623236431.jpg';
+                      const thumbnail = productDetails?.thumbnailUrl || defaultFashionImg;
                       const variantText = [item.selectedSize, item.selectedVariation].filter(Boolean).join(' · ') || item.version;
 
                       return (

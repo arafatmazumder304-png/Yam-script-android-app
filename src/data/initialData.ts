@@ -12,11 +12,11 @@ import {
   User
 } from '../types';
 
-const IMG_HERO = '/src/assets/images/fashion_hero_lookbook_1795623236431.jpg';
-const IMG_HOODIE = '/src/assets/images/mens_streetwear_hoodie_1795623236641.jpg';
-const IMG_WOMENS = '/src/assets/images/womens_designer_fashion_1795623237199.jpg';
-const IMG_SNEAKERS = '/src/assets/images/urban_chunky_sneakers_1795623238200.jpg';
-const IMG_WATCH = '/src/assets/images/luxury_watch_accessories_1795623237867.jpg';
+import IMG_HERO from '../assets/images/fashion_hero_lookbook_1795623236431.jpg';
+import IMG_HOODIE from '../assets/images/mens_streetwear_hoodie_1795623236641.jpg';
+import IMG_WOMENS from '../assets/images/womens_designer_fashion_1795623237199.jpg';
+import IMG_SNEAKERS from '../assets/images/urban_chunky_sneakers_1795623238200.jpg';
+import IMG_WATCH from '../assets/images/luxury_watch_accessories_1795623237867.jpg';
 
 export const INITIAL_SETTINGS: WebsiteSettings = {
   websiteName: 'YAM Fashion',

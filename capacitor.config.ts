@@ -15,7 +15,11 @@ const config: CapacitorConfig = {
       'api.whatsapp.com',
       't.me',
       'facebook.com',
-      'youtube.com'
+      'youtube.com',
+      '*.firebaseapp.com',
+      'accounts.google.com',
+      'apis.google.com',
+      '*.googleusercontent.com'
     ]
   },
   android: {

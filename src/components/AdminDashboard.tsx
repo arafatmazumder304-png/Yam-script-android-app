@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
+import defaultHoodieImg from '../assets/images/mens_streetwear_hoodie_1795623236641.jpg';
+import defaultHeroImg from '../assets/images/fashion_hero_lookbook_1795623236431.jpg';
 import { 
   Product, 
   ProductCategory, 
@@ -107,7 +109,7 @@ export const AdminDashboard: React.FC = () => {
     features: ['Boutique stitching', 'Breathable premium fabric'],
     installationInstructions: 'Gentle cold wash inside-out. Do not bleach.',
     demoUrl: '',
-    thumbnailUrl: '/src/assets/images/mens_streetwear_hoodie_1795623236641.jpg',
+    thumbnailUrl: defaultHoodieImg,
     featured: true,
     published: true,
     downloadLimit: 10,
@@ -126,7 +128,7 @@ export const AdminDashboard: React.FC = () => {
   const [newSliderTitle, setNewSliderTitle] = useState('');
   const [newSliderSub, setNewSliderSub] = useState('');
   const [newSliderUrl, setNewSliderUrl] = useState('#products');
-  const [newSliderImg, setNewSliderImg] = useState('/src/assets/images/fashion_hero_lookbook_1795623236431.jpg');
+  const [newSliderImg, setNewSliderImg] = useState(defaultHeroImg);
 
   // Coupon form state
   const [newCouponCode, setNewCouponCode] = useState('');
@@ -195,8 +197,8 @@ export const AdminDashboard: React.FC = () => {
         features: prodForm.features || ['Authentic boutique quality'],
         installationInstructions: prodForm.installationInstructions || 'Gentle cold wash inside-out.',
         demoUrl: prodForm.demoUrl || '',
-        thumbnailUrl: prodForm.thumbnailUrl || '/src/assets/images/mens_streetwear_hoodie_1795623236641.jpg',
-        galleryImages: [prodForm.thumbnailUrl || '/src/assets/images/mens_streetwear_hoodie_1795623236641.jpg'],
+        thumbnailUrl: prodForm.thumbnailUrl || defaultHoodieImg,
+        galleryImages: [prodForm.thumbnailUrl || defaultHoodieImg],
         rating: 5.0,
         reviewsCount: 1,
         salesCount: 0,
@@ -259,7 +261,7 @@ export const AdminDashboard: React.FC = () => {
                 requirements: ['Chest: M (42"), L (44"), XL (46")', '7-day size exchange'],
                 features: ['Authentic boutique stitching', 'Express delivery ready'],
                 installationInstructions: '1. Cold gentle wash\n2. Do not bleach\n3. Air dry in shade',
-                thumbnailUrl: '/src/assets/images/mens_streetwear_hoodie_1795623236641.jpg',
+                thumbnailUrl: defaultHoodieImg,
                 featured: true,
                 published: true,
                 downloadLimit: 10,
