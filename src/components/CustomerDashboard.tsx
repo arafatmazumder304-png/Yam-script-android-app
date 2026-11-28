@@ -151,7 +151,7 @@ export const CustomerDashboard: React.FC = () => {
           {/* User Name + Verified Pill Badge */}
           <div className="flex items-center justify-center gap-2.5 flex-wrap">
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-sans">
-              {currentUser?.name || 'Arafat Mazumder'}
+              {currentUser?.name || 'YAM Shopper'}
             </h1>
             
             {/* Verified Badge */}
@@ -206,7 +206,7 @@ export const CustomerDashboard: React.FC = () => {
                   NAME
                 </span>
                 <span className="text-sm sm:text-base font-bold text-slate-900 truncate block">
-                  {currentUser?.name || 'Arafat Mazumder'}
+                  {currentUser?.name || 'YAM Shopper'}
                 </span>
               </div>
             </div>
@@ -221,7 +221,7 @@ export const CustomerDashboard: React.FC = () => {
                   PHONE
                 </span>
                 <span className="text-sm sm:text-base font-bold text-slate-900 font-mono block">
-                  {currentUser?.phone || '01915985602'}
+                  {currentUser?.phone || 'Not provided'}
                 </span>
               </div>
             </div>
@@ -236,7 +236,7 @@ export const CustomerDashboard: React.FC = () => {
                   EMAIL
                 </span>
                 <span className="text-sm sm:text-base font-bold text-slate-900 truncate block font-mono">
-                  {currentUser?.email || 'arafatmazumder304@gmail.com'}
+                  {currentUser?.email || 'Not provided'}
                 </span>
               </div>
             </div>

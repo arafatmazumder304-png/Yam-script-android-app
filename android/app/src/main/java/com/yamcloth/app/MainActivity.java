@@ -1,5 +1,6 @@
 package com.yamcloth.app;
 
+import android.accounts.AccountManager;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -11,6 +12,7 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -22,8 +24,12 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
+    private static final int REQ_CHOOSE_GOOGLE_ACCOUNT = 9001;
+    private String pendingAccountCallbackName = null;
+
     private static String cleanMobileChromeUserAgent(String rawUa) {
         if (rawUa == null || rawUa.isEmpty()) {
             return rawUa;
@@ -49,6 +55,81 @@ public class MainActivity extends BridgeActivity {
                lower.contains("://youtu.be/");
     }
 
+    private void dispatchAccountPickerResult(final String callbackName, final String status, final String email) {
+        if (callbackName == null || callbackName.isEmpty()) {
+            return;
+        }
+        if (getBridge() == null || getBridge().getWebView() == null) {
+            return;
+        }
+        final WebView webView = getBridge().getWebView();
+        final String safeCallback = JSONObject.quote(callbackName);
+        final String safeStatus = JSONObject.quote(status == null ? "unavailable" : status);
+        final String safeEmail = JSONObject.quote(email == null ? "" : email);
+        final String js = "window[" + safeCallback + "] && window[" + safeCallback + "]({ status: " + safeStatus + ", email: " + safeEmail + " });";
+        webView.post(new Runnable() {
+            @Override
+            public void run() {
+                webView.evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    private class YamAndroidAuthBridge {
+        @JavascriptInterface
+        public void pickGoogleAccount(final String callbackName) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    pendingAccountCallbackName = callbackName;
+                    try {
+                        Intent intent = AccountManager.newChooseAccountIntent(
+                            null,
+                            null,
+                            new String[] { "com.google" },
+                            null,
+                            null,
+                            null,
+                            null
+                        );
+                        startActivityForResult(intent, REQ_CHOOSE_GOOGLE_ACCOUNT);
+                    } catch (Throwable err) {
+                        pendingAccountCallbackName = null;
+                        dispatchAccountPickerResult(callbackName, "unavailable", "");
+                    }
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_CHOOSE_GOOGLE_ACCOUNT) {
+            String callback = pendingAccountCallbackName;
+            pendingAccountCallbackName = null;
+            if (resultCode == RESULT_OK && data != null) {
+                String email = data.getStringExtra(AccountManager.KEY_ACCOUNT_NAME);
+                if (email != null && !email.trim().isEmpty()) {
+                    dispatchAccountPickerResult(callback, "selected", email.trim());
+                } else {
+                    dispatchAccountPickerResult(callback, "unavailable", "");
+                }
+            } else {
+                dispatchAccountPickerResult(callback, "cancelled", "");
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        try {
+            CookieManager.getInstance().flush();
+        } catch (Throwable ignored) {}
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -61,7 +142,7 @@ public class MainActivity extends BridgeActivity {
         insetsController.setAppearanceLightStatusBars(false);
         insetsController.setAppearanceLightNavigationBars(false);
 
-        // Configure WebView for Firebase Google Sign-In popups & optimal caching
+        // Configure WebView for Firebase Google Sign-In popups & native phone Google account picker
         if (getBridge() != null && getBridge().getWebView() != null) {
             final WebView webView = getBridge().getWebView();
             WebSettings settings = webView.getSettings();
@@ -79,6 +160,8 @@ public class MainActivity extends BridgeActivity {
             CookieManager cookieManager = CookieManager.getInstance();
             cookieManager.setAcceptCookie(true);
             cookieManager.setAcceptThirdPartyCookies(webView, true);
+
+            webView.addJavascriptInterface(new YamAndroidAuthBridge(), "YamAndroidAuth");
 
             webView.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
                 @Override
@@ -132,6 +215,7 @@ public class MainActivity extends BridgeActivity {
                     if (pCleanedUa != null) {
                         pSettings.setUserAgentString(pCleanedUa);
                     }
+                    CookieManager.getInstance().setAcceptCookie(true);
                     CookieManager.getInstance().setAcceptThirdPartyCookies(popupWebView, true);
 
                     final Runnable cleanupAndDismiss = new Runnable() {
@@ -198,6 +282,14 @@ public class MainActivity extends BridgeActivity {
                                 return true;
                             }
                             return false;
+                        }
+
+                        @Override
+                        public void onPageFinished(WebView view, String url) {
+                            super.onPageFinished(view, url);
+                            try {
+                                CookieManager.getInstance().flush();
+                            } catch (Throwable ignored) {}
                         }
                     });
 

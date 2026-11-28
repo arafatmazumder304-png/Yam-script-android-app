@@ -87,7 +87,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "dd405cea42e2486063c97d73b94fd353"
   }, {
     "url": "index.html",
-    "revision": "9d2b9ce9d0b83dc88bf1a16b8fbacd54"
+    "revision": "e11e677760ccd7d8f91782f7eb19caa6"
   }, {
     "url": "icon.svg",
     "revision": "b6d1e8694b5d5489be8a98944f67620b"
@@ -122,7 +122,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/index-DyOZlp7w.css",
     "revision": null
   }, {
-    "url": "assets/index-Cg2noDj7.js",
+    "url": "assets/index-D08nGaLt.js",
     "revision": null
   }, {
     "url": "assets/fashion_hero_lookbook_1795623236431-BDOifok7.jpg",
@@ -132,6 +132,12 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": null
   }, {
     "url": "assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/Screenshot_20261128-233118_a105597d.png",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/Screenshot_20261128-231320_7ca625e9.png",
     "revision": null
   }, {
     "url": "assets/aistudio/Screenshot_20261128-010027_4539bf35.png",

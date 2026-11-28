@@ -29,9 +29,9 @@ export const CheckoutModal: React.FC = () => {
   } = useStore();
 
   const [step, setStep] = useState<'info' | 'gateway_action' | 'verifying'>('info');
-  const [name, setName] = useState(currentUser?.name || 'Arafat Mazumder');
-  const [email, setEmail] = useState(currentUser?.email || 'customer@yamfashion.com');
-  const [phone, setPhone] = useState(currentUser?.phone || '01915985602');
+  const [name, setName] = useState(currentUser?.name || '');
+  const [email, setEmail] = useState(currentUser?.email || '');
+  const [phone, setPhone] = useState(currentUser?.phone || '');
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [selectedVariation, setSelectedVariation] = useState<string>('');
   const [selectedGateway, setSelectedGateway] = useState<PaymentMethod>('bKash');

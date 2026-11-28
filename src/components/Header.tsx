@@ -200,9 +200,11 @@ export const Header: React.FC = () => {
           {/* Drawer Header */}
           <div className="flex items-center justify-between p-6 border-b border-slate-800/80 bg-slate-900/40">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-white text-base">
-                Y
-              </div>
+              <img
+                src="/assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png"
+                alt={settings.websiteName}
+                className="w-9 h-9 rounded-xl object-cover shadow-md border border-slate-700/80"
+              />
               <div>
                 <h3 className="font-bold text-white text-base leading-tight">{settings.websiteName}</h3>
                 <p className="text-xs text-slate-400">Navigation & Account Hub</p>

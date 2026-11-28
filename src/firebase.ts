@@ -5,6 +5,9 @@ import {
   signInWithPopup,
   signOut,
   onAuthStateChanged,
+  setPersistence,
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
   User as FirebaseUser
 } from 'firebase/auth';
 import {
@@ -22,6 +25,11 @@ import { User, UserRole } from './types';
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
+
+// Keep authenticated Google session persisted across app exits & restarts
+void setPersistence(auth, indexedDBLocalPersistence).catch(() =>
+  setPersistence(auth, browserLocalPersistence).catch(() => {})
+);
 
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({
@@ -229,4 +237,68 @@ export async function updateFirestoreUserProfile(
   }
 }
 
-export { signInWithPopup, signOut, onAuthStateChanged };
+export interface AndroidGoogleAccountResult {
+  status: 'selected' | 'cancelled' | 'unavailable';
+  email: string;
+}
+
+export function pickAndroidGoogleAccount(): Promise<AndroidGoogleAccountResult> {
+  if (typeof window === 'undefined') {
+    return Promise.resolve({ status: 'unavailable', email: '' });
+  }
+  const bridge = (window as unknown as {
+    YamAndroidAuth?: { pickGoogleAccount?: (cbName: string) => void };
+  }).YamAndroidAuth;
+
+  if (!bridge || typeof bridge.pickGoogleAccount !== 'function') {
+    return Promise.resolve({ status: 'unavailable', email: '' });
+  }
+
+  return new Promise((resolve) => {
+    const callbackName = `__yamGooglePick_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+    let settled = false;
+
+    const cleanup = () => {
+      try {
+        delete (window as unknown as Record<string, unknown>)[callbackName];
+      } catch {
+        (window as unknown as Record<string, unknown>)[callbackName] = undefined;
+      }
+    };
+
+    const timer = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve({ status: 'unavailable', email: '' });
+    }, 60000);
+
+    (window as unknown as Record<string, unknown>)[callbackName] = (payload: unknown) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      cleanup();
+      const obj = (payload && typeof payload === 'object' ? payload : {}) as {
+        status?: string;
+        email?: string;
+      };
+      const status =
+        obj.status === 'selected' || obj.status === 'cancelled' ? obj.status : 'unavailable';
+      const email = typeof obj.email === 'string' ? obj.email.trim() : '';
+      resolve({ status, email });
+    };
+
+    try {
+      bridge.pickGoogleAccount!(callbackName);
+    } catch {
+      if (!settled) {
+        settled = true;
+        window.clearTimeout(timer);
+        cleanup();
+        resolve({ status: 'unavailable', email: '' });
+      }
+    }
+  });
+}
+
+export { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged };

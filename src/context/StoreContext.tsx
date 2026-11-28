@@ -36,6 +36,8 @@ import { triggerDigitalDownload } from '../utils/fileDownloader';
 import {
   auth,
   googleProvider,
+  GoogleAuthProvider,
+  pickAndroidGoogleAccount,
   signInWithPopup,
   signOut,
   onAuthStateChanged,
@@ -186,14 +188,18 @@ function saveToStorage<T>(key: string, value: T) {
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
-    const loaded = loadFromStorage<User | null>('user', INITIAL_USER);
+    const loaded = loadFromStorage<User | null>('user', null);
     if (loaded) {
+      // Clear legacy pre-seeded demo account so new/existing users only stay signed in with a real login
+      if (loaded.id === '23062' || loaded.id === 'usr-demo-1') {
+        return null;
+      }
       if (!loaded.avatarUrl || loaded.avatarUrl.includes('Screenshot_20261104')) {
         return { ...loaded, avatarUrl: '/default_user_pfp.jpeg' };
       }
       return loaded;
     }
-    return INITIAL_USER;
+    return null;
   });
 
   const [settings, setSettings] = useState<WebsiteSettings>(() => 
@@ -376,7 +382,23 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setAuthError(null);
     setIsFirebaseAuthLoading(true);
     try {
-      const credential = await signInWithPopup(auth, googleProvider);
+      let providerToUse = googleProvider;
+      const androidAccount = await pickAndroidGoogleAccount();
+
+      if (androidAccount.status === 'cancelled') {
+        setAuthError('Google sign-in was cancelled. Please try again.');
+        return false;
+      }
+
+      if (androidAccount.status === 'selected' && androidAccount.email) {
+        const hintedProvider = new GoogleAuthProvider();
+        hintedProvider.setCustomParameters({
+          login_hint: androidAccount.email,
+        });
+        providerToUse = hintedProvider;
+      }
+
+      const credential = await signInWithPopup(auth, providerToUse);
       const syncedUser = await syncGoogleUserProfile(credential.user);
       setCurrentUser(syncedUser);
       setIsAuthModalOpen(false);
@@ -879,7 +901,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Support Tickets
   const createTicket = (subject: string, department: any, priority: any, initialMessage: string) => {
-    const user = currentUser || INITIAL_USER;
+    const user = currentUser || {
+      id: 'usr-guest-' + Date.now(),
+      name: 'Guest Shopper',
+      email: '',
+    };
     const newTicket: SupportTicket = {
       id: 'tkt-' + Date.now(),
       ticketNumber: `TKT-${Math.floor(1000 + Math.random() * 9000)}`,
