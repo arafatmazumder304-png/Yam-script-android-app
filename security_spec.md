@@ -7,6 +7,9 @@
 4. `uid`, `email`, and `createdAt` are immutable after creation; `createdAt` and `updatedAt` must match `request.time`.
 5. No unauthenticated or cross-user `list` queries are permitted on `/users`.
 6. `/admins/{adminId}` is strictly denied for client writes; only admins can read their own admin record.
+7. `/store_config/{configId}` (`configId == 'public'`) is publicly readable (contains zero PII, only storefront theme, branding, and hosted logo/favicon URLs) and writable only by verified admins (`isAdmin()`). All image URL fields (`logoUrl`, `faviconUrl`) are bounded to `<= 2048` chars to reject giant base64 payloads.
+8. `/store_products/{productId}` is publicly readable (catalog items, zero PII) and writable (`create`, `update`, `delete`) only by verified admins (`isAdmin()`), with strict schema checks, `id == productId`, non-negative bounded prices, and `thumbnailUrl`/`galleryImages` bounded to `<= 2048` chars.
+9. `/store_sliders/{sliderId}` is publicly readable (hero banners, zero PII) and writable (`create`, `update`, `delete`) only by verified admins (`isAdmin()`), with strict schema checks, `id == sliderId`, and `imageUrl` bounded to `<= 2048` chars.
 
 ## 2. Dirty Dozen Attack Payloads (Expected: PERMISSION_DENIED)
 1. Unauthenticated `get` on `/users/user123`.
@@ -18,6 +21,8 @@
 7. User `alice` creating `/users/alice` with extra shadow field `isVerified: true` (shadow field).
 8. User `alice` updating `/users/alice` to change `role` from `"customer"` to `"admin"`.
 9. User `alice` updating `/users/alice` to change immutable `createdAt` or `email`.
-10. User `alice` injecting a >120 character `name` or >1000 character `avatarUrl` (resource exhaustion).
+10. User `alice` injecting a >120 character `name` or >2048 character `avatarUrl` (resource exhaustion / base64 injection).
 11. User `alice` targeting an invalid document ID `/users/bad$id!` (path variable poisoning).
 12. User `alice` writing to `/admins/alice` directly (admin registry tampering).
+13. Non-admin customer or unauthenticated user attempting to write `/store_config/public`, `/store_products/prod-1`, or `/store_sliders/slider-1`.
+14. Admin attempting to write a >2048-character base64 image string into `thumbnailUrl`, `imageUrl`, or `logoUrl`.

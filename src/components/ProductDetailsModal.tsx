@@ -134,6 +134,13 @@ export const ProductDetailsModal: React.FC = () => {
                   alt={product.name}
                   className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (!img.dataset.fallbackApplied) {
+                      img.dataset.fallbackApplied = '1';
+                      img.src = '/assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png';
+                    }
+                  }}
                 />
                 {discountPercentage > 0 && (
                   <div className="absolute top-3 left-3 bg-rose-600 text-white font-mono font-bold text-xs px-2.5 py-1 rounded-md shadow-md">
@@ -154,7 +161,19 @@ export const ProductDetailsModal: React.FC = () => {
                         currentImage === img ? 'border-blue-500 scale-102' : 'border-slate-800 opacity-60 hover:opacity-100'
                       }`}
                     >
-                      <img src={img} alt="Thumbnail" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                      <img
+                        src={img}
+                        alt="Thumbnail"
+                        className="w-full h-full object-cover"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          const target = e.currentTarget;
+                          if (!target.dataset.fallbackApplied) {
+                            target.dataset.fallbackApplied = '1';
+                            target.src = '/assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png';
+                          }
+                        }}
+                      />
                     </button>
                   ))}
                 </div>
@@ -583,7 +602,19 @@ export const ProductDetailsModal: React.FC = () => {
                     }}
                     className="p-3 bg-slate-900 rounded-xl border border-slate-800 hover:border-slate-700 cursor-pointer transition-colors flex items-center gap-3"
                   >
-                    <img src={rel.thumbnailUrl} alt={rel.name} className="w-14 h-12 rounded-lg object-cover bg-slate-800 shrink-0" referrerPolicy="no-referrer" />
+                    <img
+                      src={rel.thumbnailUrl}
+                      alt={rel.name}
+                      className="w-14 h-12 rounded-lg object-cover bg-slate-800 shrink-0"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (!img.dataset.fallbackApplied) {
+                          img.dataset.fallbackApplied = '1';
+                          img.src = '/assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png';
+                        }
+                      }}
+                    />
                     <div className="min-w-0">
                       <h4 className="text-xs font-bold text-white truncate">{rel.name}</h4>
                       <p className="text-xs font-mono font-bold text-cyan-400 mt-0.5">

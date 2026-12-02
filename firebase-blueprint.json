@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Authenticated shopper profile synced with Firebase Google Authentication.",
+      "description": "Authenticated shopper profile synced with Firebase Authentication.",
       "type": "object",
       "properties": {
         "uid": {
@@ -13,13 +13,13 @@
         },
         "name": {
           "type": "string",
-          "description": "Display name from Google profile.",
+          "description": "Display name from profile.",
           "maxLength": 120
         },
         "email": {
           "type": "string",
           "format": "email",
-          "description": "Verified Google account email address.",
+          "description": "Verified account email address.",
           "maxLength": 254
         },
         "phone": {
@@ -29,8 +29,8 @@
         },
         "avatarUrl": {
           "type": "string",
-          "description": "Profile avatar URL.",
-          "maxLength": 1000
+          "description": "Online hosted profile avatar URL.",
+          "maxLength": 2048
         },
         "role": {
           "type": "string",
@@ -69,6 +69,116 @@
         }
       },
       "required": ["uid", "email"]
+    },
+    "StoreConfig": {
+      "title": "StoreConfig",
+      "description": "Public storefront branding, hosted logo/favicon URLs, theme tokens, and layout settings.",
+      "type": "object",
+      "properties": {
+        "websiteName": { "type": "string", "maxLength": 120 },
+        "websiteDescription": { "type": "string", "maxLength": 1000 },
+        "logoText": { "type": "string", "maxLength": 60 },
+        "logoSubtext": { "type": "string", "maxLength": 100 },
+        "logoUrl": { "type": "string", "maxLength": 2048 },
+        "showLogoImage": { "type": "boolean" },
+        "faviconUrl": { "type": "string", "maxLength": 2048 },
+        "primaryColor": { "type": "string", "maxLength": 30 },
+        "secondaryColor": { "type": "string", "maxLength": 30 },
+        "accentColor": { "type": "string", "maxLength": 30 },
+        "backgroundColor": { "type": "string", "maxLength": 30 },
+        "surfaceColor": { "type": "string", "maxLength": 30 },
+        "textColor": { "type": "string", "maxLength": 30 },
+        "fontFamily": { "type": "string", "maxLength": 60 },
+        "cardRadius": { "type": "string", "enum": ["sharp", "rounded", "soft"] },
+        "gridColumns": { "type": "number" },
+        "activeThemePreset": { "type": "string", "maxLength": 60 },
+        "currencySymbol": { "type": "string", "maxLength": 10 },
+        "currencyCode": { "type": "string", "maxLength": 10 },
+        "exchangeRate": { "type": "number" },
+        "maintenanceMode": { "type": "boolean" },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "contactEmail": { "type": "string", "maxLength": 254 },
+        "facebookUrl": { "type": "string", "maxLength": 500 },
+        "telegramUrl": { "type": "string", "maxLength": 500 },
+        "youtubeUrl": { "type": "string", "maxLength": 500 },
+        "copyrightText": { "type": "string", "maxLength": 300 },
+        "noticeBoardEnabled": { "type": "boolean" },
+        "heroEnabled": { "type": "boolean" },
+        "quickChannelsEnabled": { "type": "boolean" },
+        "featuredSectionEnabled": { "type": "boolean" },
+        "featuredSectionSubtitle": { "type": "string", "maxLength": 300 },
+        "footerEnabled": { "type": "boolean" },
+        "sliderAutoplaySpeed": { "type": "number" },
+        "sliderTransition": { "type": "string", "enum": ["slide", "fade"] },
+        "featuredSectionTitle": { "type": "string", "maxLength": 200 },
+        "footerDescription": { "type": "string", "maxLength": 1000 },
+        "footerNoticeHeadline": { "type": "string", "maxLength": 400 },
+        "footerNoticeBody": { "type": "string", "maxLength": 1000 },
+        "footerSupportHours": { "type": "string", "maxLength": 120 },
+        "heroQuickTagline": { "type": "string", "maxLength": 200 },
+        "heroMockupTitle": { "type": "string", "maxLength": 120 },
+        "heroMockupSubtext": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["websiteName", "logoUrl", "faviconUrl", "primaryColor", "updatedAt"]
+    },
+    "StoreProduct": {
+      "title": "StoreProduct",
+      "description": "Public storefront fashion product entry with online hosted thumbnail and gallery image URLs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 200 },
+        "slug": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 100 },
+        "shortDescription": { "type": "string", "maxLength": 500 },
+        "detailedDescription": { "type": "string", "maxLength": 4000 },
+        "regularPrice": { "type": "number" },
+        "discountedPrice": { "type": "number" },
+        "featured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "bestSeller": { "type": "boolean" },
+        "deleted": { "type": "boolean" },
+        "version": { "type": "string", "maxLength": 100 },
+        "sizes": { "type": "array", "items": { "type": "string" } },
+        "variations": { "type": "array", "items": { "type": "object" } },
+        "compatibility": { "type": "string", "maxLength": 300 },
+        "requirements": { "type": "array", "items": { "type": "string" } },
+        "features": { "type": "array", "items": { "type": "string" } },
+        "installationInstructions": { "type": "string", "maxLength": 2000 },
+        "demoUrl": { "type": "string", "maxLength": 2048 },
+        "thumbnailUrl": { "type": "string", "maxLength": 2048 },
+        "galleryImages": { "type": "array", "items": { "type": "string" } },
+        "rating": { "type": "number" },
+        "reviewsCount": { "type": "number" },
+        "salesCount": { "type": "number" },
+        "files": { "type": "array", "items": { "type": "object" } },
+        "downloadLimit": { "type": "number" },
+        "accessDurationDays": { "type": "number" },
+        "licenseType": { "type": "string", "maxLength": 60 },
+        "lastUpdated": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "category", "regularPrice", "discountedPrice", "featured", "published", "thumbnailUrl", "galleryImages", "updatedAt"]
+    },
+    "StoreSlider": {
+      "title": "StoreSlider",
+      "description": "Public hero banner slider item with online hosted banner image URL.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "subtitle": { "type": "string", "maxLength": 500 },
+        "badge": { "type": "string", "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 2048 },
+        "destinationUrl": { "type": "string", "maxLength": 500 },
+        "buttonText": { "type": "string", "maxLength": 80 },
+        "isActive": { "type": "boolean" },
+        "deleted": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "subtitle", "imageUrl", "destinationUrl", "buttonText", "isActive", "order", "updatedAt"]
     }
   },
   "firestore": {
@@ -79,6 +189,18 @@
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminRegistry" },
       "description": "Protected admin role lookup documents."
+    },
+    "/store_config/{configId}": {
+      "schema": { "$ref": "#/entities/StoreConfig" },
+      "description": "Public storefront design, branding, and hosted logo/favicon configuration."
+    },
+    "/store_products/{productId}": {
+      "schema": { "$ref": "#/entities/StoreProduct" },
+      "description": "Public fashion product catalog with online hosted product imagery."
+    },
+    "/store_sliders/{sliderId}": {
+      "schema": { "$ref": "#/entities/StoreSlider" },
+      "description": "Public hero banner slides with online hosted banner images."
     }
   }
 }

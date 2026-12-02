@@ -58,8 +58,25 @@ const AppContent: React.FC = () => {
     );
   }
 
+  // Full-screen Control Room view when Admin Panel is active
+  if (currentView === 'admin_dashboard') {
+    return (
+      <div className="min-h-screen bg-[#0B0E14] text-slate-100">
+        <AdminDashboard />
+        <ProductDetailsModal />
+        <AuthModal />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-blue-600 selection:text-white">
+    <div
+      className="min-h-screen flex flex-col transition-colors duration-300"
+      style={{
+        backgroundColor: settings.backgroundColor || '#080d1a',
+        color: settings.textColor || '#f1f5f9',
+      }}
+    >
       
       {/* Dynamic Notice Board (appears at the top of public site, disappears if disabled) */}
       <NoticeBoard />
@@ -71,8 +88,8 @@ const AppContent: React.FC = () => {
       <main className="flex-1 w-full">
         {currentView === 'home' && (
           <>
-            <HeroSlider />
-            <ProductGrid />
+            {settings.heroEnabled !== false && <HeroSlider />}
+            {settings.featuredSectionEnabled !== false && <ProductGrid />}
           </>
         )}
 
@@ -90,8 +107,6 @@ const AppContent: React.FC = () => {
 
         {currentView === 'customer_dashboard' && <CustomerDashboard />}
 
-        {currentView === 'admin_dashboard' && <AdminDashboard />}
-
         {currentView === 'contact' && <ContactPage />}
 
         {currentView === 'about' && <AboutPage />}
@@ -102,7 +117,7 @@ const AppContent: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <Footer />
+      {settings.footerEnabled !== false && <Footer />}
 
       {/* Global Modals */}
       <ProductDetailsModal />

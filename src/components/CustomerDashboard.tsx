@@ -1,34 +1,36 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useStore } from '../context/StoreContext';
-import { 
-  User as UserIcon, 
-  Phone, 
-  Mail, 
-  FileText, 
-  RotateCw, 
-  ShieldCheck, 
-  Star, 
-  CheckCircle2, 
-  Edit3, 
-  Lock, 
-  LifeBuoy, 
-  LogOut, 
-  Plus, 
-  Send, 
+import {
+  User as UserIcon,
+  Phone,
+  Mail,
+  FileText,
+  RotateCw,
+  ShieldCheck,
+  Star,
+  CheckCircle2,
+  Edit3,
+  Lock,
+  LifeBuoy,
+  LogOut,
+  Plus,
+  Send,
   X,
   CreditCard,
   Check,
   ChevronDown,
-  Shield
+  Shield,
+  AlertCircle
 } from 'lucide-react';
+import { AuthPanel } from './AuthModal';
+import { OnlineImageField } from './OnlineImageField';
 
 export const CustomerDashboard: React.FC = () => {
   const { 
     currentUser, 
     settings, 
     logout, 
-    loginWithGoogle,
-    isFirebaseAuthLoading,
+    changePassword,
     updateUserProfile,
     setCurrentView,
     tickets,
@@ -41,12 +43,20 @@ export const CustomerDashboard: React.FC = () => {
   // Edit Profile State
   const [nameInput, setNameInput] = useState(currentUser?.name || '');
   const [phoneInput, setPhoneInput] = useState(currentUser?.phone || '');
+  const [avatarInput, setAvatarInput] = useState(currentUser?.avatarUrl || '/default_user_pfp.jpeg');
   const [profileSuccess, setProfileSuccess] = useState(false);
+
+  useEffect(() => {
+    setNameInput(currentUser?.name || '');
+    setPhoneInput(currentUser?.phone || '');
+    setAvatarInput(currentUser?.avatarUrl || '/default_user_pfp.jpeg');
+  }, [currentUser?.id, currentUser?.name, currentUser?.phone, currentUser?.avatarUrl]);
 
   // Security Password State
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [passwordSuccess, setPasswordSuccess] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
 
   // Support Ticket State
   const [isOpeningTicket, setIsOpeningTicket] = useState(false);
@@ -59,44 +69,37 @@ export const CustomerDashboard: React.FC = () => {
 
   if (!currentUser) {
     return (
-      <div className="w-full min-h-[70vh] bg-slate-950 py-12 px-4 flex items-center justify-center">
-        <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-5 shadow-2xl">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
-            <ShieldCheck className="w-7 h-7" />
-          </div>
-          <div>
-            <h2 className="text-xl font-black text-white">Sign In to Your Account</h2>
-            <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
-              Continue with your Google account to view your profile, order history, and size exchange vouchers.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => loginWithGoogle()}
-            disabled={isFirebaseAuthLoading}
-            className="w-full py-3.5 px-4 bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm rounded-xl transition-all shadow-lg flex items-center justify-center gap-3 active:scale-95 disabled:opacity-70"
-          >
-            <span>{isFirebaseAuthLoading ? 'Connecting to Google...' : 'Continue with Google'}</span>
-          </button>
-        </div>
+      <div className="w-full min-h-[75vh] bg-slate-950 py-10 px-4 flex items-center justify-center">
+        <AuthPanel />
       </div>
     );
   }
 
   const handleProfileSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    await updateUserProfile({ name: nameInput, phone: phoneInput });
+    await updateUserProfile({
+      name: nameInput.trim() || currentUser?.name || 'YAM Shopper',
+      phone: phoneInput.trim(),
+      avatarUrl: avatarInput.trim() || '/default_user_pfp.jpeg',
+    });
     setProfileSuccess(true);
     setTimeout(() => setProfileSuccess(false), 2500);
   };
 
-  const handlePasswordChange = (e: React.FormEvent) => {
+  const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
+    setPasswordError(null);
+    setPasswordSuccess(false);
     if (!oldPassword || !newPassword) return;
-    setPasswordSuccess(true);
-    setOldPassword('');
-    setNewPassword('');
-    setTimeout(() => setPasswordSuccess(false), 3000);
+    const result = await changePassword(oldPassword, newPassword);
+    if (result.success) {
+      setPasswordSuccess(true);
+      setOldPassword('');
+      setNewPassword('');
+      setTimeout(() => setPasswordSuccess(false), 3000);
+    } else {
+      setPasswordError(result.message);
+    }
   };
 
   const handleTicketSubmit = (e: React.FormEvent) => {
@@ -341,7 +344,18 @@ export const CustomerDashboard: React.FC = () => {
               </div>
             )}
 
-            <div className="space-y-3">
+            <div className="space-y-4">
+              <OnlineImageField
+                label="Profile Avatar (Online Hosted)"
+                value={avatarInput}
+                onChange={setAvatarInput}
+                folder="avatars"
+                previewShape="circle"
+                fallbackPreview="/default_user_pfp.jpeg"
+                onReset={() => setAvatarInput('/default_user_pfp.jpeg')}
+                helperText="Upload a profile photo online or paste any HTTPS image URL."
+              />
+
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Full Name</label>
                 <input
@@ -359,8 +373,8 @@ export const CustomerDashboard: React.FC = () => {
                   type="text"
                   value={phoneInput}
                   onChange={e => setPhoneInput(e.target.value)}
+                  placeholder="01XXXXXXXXX"
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  required
                 />
               </div>
             </div>
@@ -393,8 +407,15 @@ export const CustomerDashboard: React.FC = () => {
 
             {passwordSuccess && (
               <div className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs flex items-center gap-2">
-                <Check className="w-4 h-4" />
+                <Check className="w-4 h-4 shrink-0" />
                 <span>Password changed securely!</span>
+              </div>
+            )}
+
+            {passwordError && (
+              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+                <span>{passwordError}</span>
               </div>
             )}
 

@@ -183,6 +183,13 @@ export const CheckoutModal: React.FC = () => {
               alt={product.name}
               className="w-16 h-12 rounded-xl object-cover bg-slate-950 shrink-0"
               referrerPolicy="no-referrer"
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (!img.dataset.fallbackApplied) {
+                  img.dataset.fallbackApplied = '1';
+                  img.src = '/assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png';
+                }
+              }}
             />
             <div className="flex-1 min-w-0">
               <h4 className="text-xs sm:text-sm font-bold text-white truncate">{product.name}</h4>

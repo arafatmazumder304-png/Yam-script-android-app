@@ -40,6 +40,10 @@ service cloud.firestore {
       );
     }
 
+    function isValidUrlString(val) {
+      return val is string && val.size() <= 2048;
+    }
+
     function isValidUserProfile(data, userId) {
       return data.keys().hasAll(['uid', 'name', 'email', 'role', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['uid', 'name', 'email', 'phone', 'avatarUrl', 'role', 'createdAt', 'updatedAt'])
@@ -48,9 +52,130 @@ service cloud.firestore {
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
         && (!('phone' in data) || (data.phone is string && data.phone.size() <= 30))
-        && (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 1000))
+        && (!('avatarUrl' in data) || isValidUrlString(data.avatarUrl))
         && data.role in ['customer', 'admin']
         && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStoreConfig(data) {
+      return data.keys().hasAll(['websiteName', 'logoUrl', 'faviconUrl', 'primaryColor', 'updatedAt'])
+        && data.keys().hasOnly([
+          'websiteName', 'websiteDescription', 'logoText', 'logoSubtext', 'logoUrl', 'showLogoImage',
+          'faviconUrl', 'primaryColor', 'secondaryColor', 'accentColor', 'backgroundColor', 'surfaceColor',
+          'textColor', 'fontFamily', 'cardRadius', 'gridColumns', 'activeThemePreset', 'currencySymbol',
+          'currencyCode', 'exchangeRate', 'maintenanceMode', 'whatsappNumber', 'contactEmail', 'facebookUrl',
+          'telegramUrl', 'youtubeUrl', 'copyrightText', 'noticeBoardEnabled', 'heroEnabled',
+          'quickChannelsEnabled', 'featuredSectionEnabled', 'featuredSectionSubtitle', 'footerEnabled',
+          'sliderAutoplaySpeed', 'sliderTransition', 'featuredSectionTitle', 'footerDescription',
+          'footerNoticeHeadline', 'footerNoticeBody', 'footerSupportHours', 'heroQuickTagline',
+          'heroMockupTitle', 'heroMockupSubtext', 'updatedAt'
+        ])
+        && data.websiteName is string && data.websiteName.size() >= 1 && data.websiteName.size() <= 120
+        && isValidUrlString(data.logoUrl)
+        && isValidUrlString(data.faviconUrl)
+        && data.primaryColor is string && data.primaryColor.size() <= 30
+        && (!('websiteDescription' in data) || (data.websiteDescription is string && data.websiteDescription.size() <= 1000))
+        && (!('logoText' in data) || (data.logoText is string && data.logoText.size() <= 60))
+        && (!('logoSubtext' in data) || (data.logoSubtext is string && data.logoSubtext.size() <= 100))
+        && (!('showLogoImage' in data) || data.showLogoImage is bool)
+        && (!('secondaryColor' in data) || (data.secondaryColor is string && data.secondaryColor.size() <= 30))
+        && (!('accentColor' in data) || (data.accentColor is string && data.accentColor.size() <= 30))
+        && (!('backgroundColor' in data) || (data.backgroundColor is string && data.backgroundColor.size() <= 30))
+        && (!('surfaceColor' in data) || (data.surfaceColor is string && data.surfaceColor.size() <= 30))
+        && (!('textColor' in data) || (data.textColor is string && data.textColor.size() <= 30))
+        && (!('fontFamily' in data) || (data.fontFamily is string && data.fontFamily.size() <= 60))
+        && (!('cardRadius' in data) || data.cardRadius in ['sharp', 'rounded', 'soft'])
+        && (!('gridColumns' in data) || data.gridColumns in [2, 3, 4])
+        && (!('activeThemePreset' in data) || (data.activeThemePreset is string && data.activeThemePreset.size() <= 60))
+        && (!('currencySymbol' in data) || (data.currencySymbol is string && data.currencySymbol.size() <= 10))
+        && (!('currencyCode' in data) || (data.currencyCode is string && data.currencyCode.size() <= 10))
+        && (!('exchangeRate' in data) || (data.exchangeRate is number && data.exchangeRate >= 1 && data.exchangeRate <= 10000))
+        && (!('maintenanceMode' in data) || data.maintenanceMode is bool)
+        && (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 30))
+        && (!('contactEmail' in data) || (data.contactEmail is string && data.contactEmail.size() <= 254))
+        && (!('facebookUrl' in data) || (data.facebookUrl is string && data.facebookUrl.size() <= 500))
+        && (!('telegramUrl' in data) || (data.telegramUrl is string && data.telegramUrl.size() <= 500))
+        && (!('youtubeUrl' in data) || (data.youtubeUrl is string && data.youtubeUrl.size() <= 500))
+        && (!('copyrightText' in data) || (data.copyrightText is string && data.copyrightText.size() <= 300))
+        && (!('noticeBoardEnabled' in data) || data.noticeBoardEnabled is bool)
+        && (!('heroEnabled' in data) || data.heroEnabled is bool)
+        && (!('quickChannelsEnabled' in data) || data.quickChannelsEnabled is bool)
+        && (!('featuredSectionEnabled' in data) || data.featuredSectionEnabled is bool)
+        && (!('featuredSectionSubtitle' in data) || (data.featuredSectionSubtitle is string && data.featuredSectionSubtitle.size() <= 300))
+        && (!('footerEnabled' in data) || data.footerEnabled is bool)
+        && (!('sliderAutoplaySpeed' in data) || (data.sliderAutoplaySpeed is number && data.sliderAutoplaySpeed >= 1000 && data.sliderAutoplaySpeed <= 30000))
+        && (!('sliderTransition' in data) || data.sliderTransition in ['slide', 'fade'])
+        && (!('featuredSectionTitle' in data) || (data.featuredSectionTitle is string && data.featuredSectionTitle.size() <= 200))
+        && (!('footerDescription' in data) || (data.footerDescription is string && data.footerDescription.size() <= 1000))
+        && (!('footerNoticeHeadline' in data) || (data.footerNoticeHeadline is string && data.footerNoticeHeadline.size() <= 400))
+        && (!('footerNoticeBody' in data) || (data.footerNoticeBody is string && data.footerNoticeBody.size() <= 1000))
+        && (!('footerSupportHours' in data) || (data.footerSupportHours is string && data.footerSupportHours.size() <= 120))
+        && (!('heroQuickTagline' in data) || (data.heroQuickTagline is string && data.heroQuickTagline.size() <= 200))
+        && (!('heroMockupTitle' in data) || (data.heroMockupTitle is string && data.heroMockupTitle.size() <= 120))
+        && (!('heroMockupSubtext' in data) || (data.heroMockupSubtext is string && data.heroMockupSubtext.size() <= 300))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStoreProduct(data, productId) {
+      return data.keys().hasAll(['id', 'name', 'slug', 'category', 'regularPrice', 'discountedPrice', 'featured', 'published', 'thumbnailUrl', 'galleryImages', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'name', 'slug', 'category', 'shortDescription', 'detailedDescription',
+          'regularPrice', 'discountedPrice', 'featured', 'published', 'bestSeller', 'deleted',
+          'version', 'sizes', 'variations', 'compatibility', 'requirements', 'features',
+          'installationInstructions', 'demoUrl', 'thumbnailUrl', 'galleryImages',
+          'rating', 'reviewsCount', 'salesCount', 'files', 'downloadLimit',
+          'accessDurationDays', 'licenseType', 'lastUpdated', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == productId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 200
+        && data.slug is string && data.slug.size() <= 200
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 100
+        && (!('shortDescription' in data) || (data.shortDescription is string && data.shortDescription.size() <= 500))
+        && (!('detailedDescription' in data) || (data.detailedDescription is string && data.detailedDescription.size() <= 4000))
+        && data.regularPrice is number && data.regularPrice >= 0 && data.regularPrice <= 10000000
+        && data.discountedPrice is number && data.discountedPrice >= 0 && data.discountedPrice <= 10000000
+        && data.featured is bool
+        && data.published is bool
+        && (!('bestSeller' in data) || data.bestSeller is bool)
+        && (!('deleted' in data) || data.deleted is bool)
+        && (!('version' in data) || (data.version is string && data.version.size() <= 100))
+        && (!('sizes' in data) || (data.sizes is list && data.sizes.size() <= 20))
+        && (!('variations' in data) || (data.variations is list && data.variations.size() <= 20))
+        && (!('compatibility' in data) || (data.compatibility is string && data.compatibility.size() <= 300))
+        && (!('requirements' in data) || (data.requirements is list && data.requirements.size() <= 20))
+        && (!('features' in data) || (data.features is list && data.features.size() <= 20))
+        && (!('installationInstructions' in data) || (data.installationInstructions is string && data.installationInstructions.size() <= 2000))
+        && (!('demoUrl' in data) || isValidUrlString(data.demoUrl))
+        && data.thumbnailUrl is string && data.thumbnailUrl.size() >= 1 && data.thumbnailUrl.size() <= 2048
+        && data.galleryImages is list && data.galleryImages.size() <= 12
+        && (data.galleryImages.size() == 0 || isValidUrlString(data.galleryImages[0]))
+        && (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5))
+        && (!('reviewsCount' in data) || (data.reviewsCount is number && data.reviewsCount >= 0 && data.reviewsCount <= 1000000))
+        && (!('salesCount' in data) || (data.salesCount is number && data.salesCount >= 0 && data.salesCount <= 1000000))
+        && (!('files' in data) || (data.files is list && data.files.size() <= 10))
+        && (!('downloadLimit' in data) || (data.downloadLimit is number && data.downloadLimit >= 0 && data.downloadLimit <= 1000))
+        && (!('accessDurationDays' in data) || (data.accessDurationDays is number && data.accessDurationDays >= 0 && data.accessDurationDays <= 36500))
+        && (!('licenseType' in data) || (data.licenseType is string && data.licenseType.size() <= 60))
+        && (!('lastUpdated' in data) || (data.lastUpdated is string && data.lastUpdated.size() <= 40))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStoreSlider(data, sliderId) {
+      return data.keys().hasAll(['id', 'title', 'subtitle', 'imageUrl', 'destinationUrl', 'buttonText', 'isActive', 'order', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'title', 'subtitle', 'badge', 'imageUrl', 'destinationUrl', 'buttonText', 'isActive', 'deleted', 'order', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == sliderId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.subtitle is string && data.subtitle.size() <= 500
+        && (!('badge' in data) || (data.badge is string && data.badge.size() <= 80))
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 2048
+        && data.destinationUrl is string && data.destinationUrl.size() <= 500
+        && data.buttonText is string && data.buttonText.size() <= 80
+        && data.isActive is bool
+        && (!('deleted' in data) || data.deleted is bool)
+        && data.order is number && data.order >= 0 && data.order <= 1000
         && data.updatedAt is timestamp;
     }
 
@@ -92,6 +217,40 @@ service cloud.firestore {
       allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
       allow list: if isAdmin();
       allow create, update, delete: if false;
+    }
+
+    // Public Storefront Configuration (Theme, Brand, Hosted Logo & Favicon)
+    match /store_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'public';
+      allow list: if false;
+      allow create, update: if isValidId(configId)
+        && configId == 'public'
+        && isAdmin()
+        && isValidStoreConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Public Storefront Products (Zero PII)
+    match /store_products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create, update: if isValidId(productId)
+        && isAdmin()
+        && isValidStoreProduct(incoming(), productId)
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // Public Storefront Hero Sliders (Zero PII)
+    match /store_sliders/{sliderId} {
+      allow get: if isValidId(sliderId);
+      allow list: if true;
+      allow create, update: if isValidId(sliderId)
+        && isAdmin()
+        && isValidStoreSlider(incoming(), sliderId)
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(sliderId) && isAdmin();
     }
   }
 }

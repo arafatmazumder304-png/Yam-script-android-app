@@ -55,34 +55,52 @@ export const Header: React.FC = () => {
 
   const totalCartCount = cart.length;
 
+  const primary = settings.primaryColor || '#4f46e5';
+  const accent = settings.accentColor || '#06b6d4';
+  const canvasBg = settings.backgroundColor || '#080d1a';
+  const surfaceBg = settings.surfaceColor || '#0f172a';
+  const logoSrc = settings.logoUrl || '/assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png';
+  const brandWords = (settings.websiteName || 'YAM FASHION').trim().split(/\s+/);
+  const firstWord = settings.logoText || brandWords[0] || 'YAM';
+  const restWords = brandWords.slice(1).join(' ') || 'FASHION';
+
   return (
     <>
       <header 
-        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
-          isScrolled 
-            ? 'bg-slate-950/95 backdrop-blur-md border-b border-slate-800/80 shadow-lg shadow-black/30' 
-            : 'bg-slate-950/80 backdrop-blur-sm border-b border-slate-800/50'
-        }`}
+        className="sticky top-0 z-40 w-full transition-all duration-300 backdrop-blur-md border-b border-white/10"
+        style={{
+          backgroundColor: isScrolled ? `${canvasBg}f2` : `${canvasBg}cc`,
+          boxShadow: isScrolled ? '0 10px 30px rgba(0,0,0,0.35)' : undefined,
+        }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between">
           
-          {/* EXTREME LEFT: Stylized Logo & Brand (Matching the Screenshot aesthetic) */}
+          {/* EXTREME LEFT: Stylized Logo & Brand */}
           <div 
             onClick={() => navigateTo('home')}
             className="flex items-center gap-3 cursor-pointer select-none group"
           >
-            {/* Custom App Logo Emblem */}
-            <img
-              src="/assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png"
-              alt="YAM FASHION"
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover shadow-lg shadow-rose-900/30 group-hover:scale-105 transition-transform duration-200 border border-slate-700/80"
-            />
+            {settings.showLogoImage !== false && (
+              <img
+                src={logoSrc}
+                alt={settings.websiteName}
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (!img.dataset.fallbackApplied) {
+                    img.dataset.fallbackApplied = '1';
+                    img.src = '/assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png';
+                  }
+                }}
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover shadow-lg group-hover:scale-105 transition-transform duration-200 border border-white/15"
+              />
+            )}
             
             {/* Brand Title */}
             <div className="flex flex-col">
-              <span className="font-black text-lg sm:text-2xl tracking-tighter text-white uppercase flex items-center gap-1 font-sans">
-                <span className="text-white">YAM</span>
-                <span className="text-indigo-400">FASHION</span>
+              <span className="font-black text-lg sm:text-2xl tracking-tighter text-white uppercase flex items-center gap-1">
+                <span className="text-white">{firstWord}</span>
+                <span style={{ color: accent }}>{restWords}</span>
               </span>
               <span className="text-[9px] sm:text-[10px] tracking-widest text-slate-400 font-mono uppercase font-semibold">
                 {settings.logoSubtext || 'TRENDING FASHION STORE'}
@@ -90,17 +108,21 @@ export const Header: React.FC = () => {
             </div>
           </div>
 
-          {/* EXTREME RIGHT CLUSTER: Wallet Button + User Avatar + Hamburger (Matching screenshot) */}
+          {/* EXTREME RIGHT CLUSTER */}
           <div className="flex items-center gap-2.5 sm:gap-3.5">
             
             {/* Quick Testing Role Switcher */}
-            <div className="hidden lg:flex items-center bg-slate-900 border border-slate-800 rounded-xl p-0.5 text-xs">
+            <div
+              className="hidden lg:flex items-center border border-white/10 rounded-xl p-0.5 text-xs"
+              style={{ backgroundColor: surfaceBg }}
+            >
               <button
                 type="button"
                 onClick={() => switchRole('customer')}
+                style={currentUser?.role === 'customer' ? { backgroundColor: primary } : undefined}
                 className={`px-2.5 py-1 rounded-lg transition-colors ${
                   currentUser?.role === 'customer' 
-                    ? 'bg-indigo-600 text-white font-semibold' 
+                    ? 'text-white font-semibold' 
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -111,7 +133,7 @@ export const Header: React.FC = () => {
                 onClick={() => switchRole('admin')}
                 className={`px-2.5 py-1 rounded-lg transition-colors ${
                   currentUser?.role === 'admin' 
-                    ? 'bg-amber-600 text-white font-semibold' 
+                    ? 'bg-orange-500 text-white font-semibold' 
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -124,12 +146,16 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsCartOpen(!isCartOpen)}
-              className="relative p-2.5 text-slate-300 hover:text-white bg-slate-900/90 hover:bg-slate-800 border border-slate-800 rounded-2xl transition-colors"
+              style={{ backgroundColor: surfaceBg }}
+              className="relative p-2.5 text-slate-300 hover:text-white border border-white/10 rounded-2xl transition-colors"
               aria-label="Shopping Cart"
             >
-              <ShoppingBag className="w-5 h-5 text-indigo-300" />
+              <ShoppingBag className="w-5 h-5" style={{ color: accent }} />
               {totalCartCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-indigo-600 text-white text-[11px] font-bold rounded-full flex items-center justify-center border-2 border-slate-950">
+                <span
+                  className="absolute -top-1.5 -right-1.5 w-5 h-5 text-white text-[11px] font-bold rounded-full flex items-center justify-center border-2"
+                  style={{ backgroundColor: primary, borderColor: canvasBg }}
+                >
                   {totalCartCount}
                 </span>
               )}
@@ -142,7 +168,10 @@ export const Header: React.FC = () => {
                 className="relative cursor-pointer select-none group"
                 title={`${currentUser.name} (Click to open Account)`}
               >
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full p-0.5 bg-gradient-to-tr from-indigo-500 to-purple-500 shadow-md shadow-indigo-600/20 group-hover:scale-105 transition-transform">
+                <div
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full p-0.5 shadow-md group-hover:scale-105 transition-transform"
+                  style={{ background: `linear-gradient(135deg, ${primary}, ${accent})` }}
+                >
                   <div className="w-full h-full rounded-full overflow-hidden bg-slate-900 border-2 border-slate-950 flex items-center justify-center text-white font-bold text-sm">
                     <img
                       src={currentUser.avatarUrl || '/default_user_pfp.jpeg'}
@@ -160,17 +189,19 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsAuthModalOpen(true)}
-                className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-md shadow-indigo-600/30 transition-all active:scale-95"
+                style={{ backgroundColor: primary }}
+                className="px-3.5 py-2 text-white text-xs font-bold rounded-xl shadow-md transition-all active:scale-95 hover:brightness-110"
               >
                 Sign In
               </button>
             )}
 
-            {/* THREE-LINE HAMBURGER MENU BUTTON (On extreme right) */}
+            {/* THREE-LINE HAMBURGER MENU BUTTON */}
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="p-2.5 text-slate-200 hover:text-white bg-slate-900/90 hover:bg-slate-800 border border-slate-800 rounded-2xl transition-all hover:border-slate-700 active:scale-95"
+              style={{ backgroundColor: surfaceBg }}
+              className="p-2.5 text-slate-200 hover:text-white border border-white/10 rounded-2xl transition-all hover:border-white/20 active:scale-95"
               aria-label="Open Navigation Drawer"
             >
               <Menu className="w-6 h-6 stroke-[2.3]" />
@@ -200,11 +231,21 @@ export const Header: React.FC = () => {
           {/* Drawer Header */}
           <div className="flex items-center justify-between p-6 border-b border-slate-800/80 bg-slate-900/40">
             <div className="flex items-center gap-3">
-              <img
-                src="/assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png"
-                alt={settings.websiteName}
-                className="w-9 h-9 rounded-xl object-cover shadow-md border border-slate-700/80"
-              />
+              {settings.showLogoImage !== false && (
+                <img
+                  src={logoSrc}
+                  alt={settings.websiteName}
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (!img.dataset.fallbackApplied) {
+                      img.dataset.fallbackApplied = '1';
+                      img.src = '/assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png';
+                    }
+                  }}
+                  className="w-9 h-9 rounded-xl object-cover shadow-md border border-slate-700/80"
+                />
+              )}
               <div>
                 <h3 className="font-bold text-white text-base leading-tight">{settings.websiteName}</h3>
                 <p className="text-xs text-slate-400">Navigation & Account Hub</p>
@@ -389,7 +430,7 @@ export const Header: React.FC = () => {
                 <Phone className="w-4 h-4 text-slate-400" />
                 Contact Us
               </span>
-              <span className="text-xs text-slate-500 font-mono">01915985602</span>
+              <span className="text-xs text-slate-500 font-mono">{settings.whatsappNumber}</span>
             </button>
 
             <button
@@ -496,6 +537,13 @@ export const Header: React.FC = () => {
                         alt={item.product.name}
                         className="w-14 h-12 rounded-lg object-cover bg-slate-800 shrink-0"
                         referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          const img = e.currentTarget;
+                          if (!img.dataset.fallbackApplied) {
+                            img.dataset.fallbackApplied = '1';
+                            img.src = '/assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png';
+                          }
+                        }}
                       />
                       <div className="flex-1 min-w-0">
                         <h4 className="text-xs font-semibold text-white truncate">{item.product.name}</h4>

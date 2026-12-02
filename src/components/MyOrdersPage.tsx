@@ -209,6 +209,13 @@ export const MyOrdersPage: React.FC = () => {
                               alt={item.productName}
                               className="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-800"
                               referrerPolicy="no-referrer"
+                              onError={(e) => {
+                                const img = e.currentTarget;
+                                if (!img.dataset.fallbackApplied) {
+                                  img.dataset.fallbackApplied = '1';
+                                  img.src = defaultFashionImg;
+                                }
+                              }}
                             />
                             <div>
                               <h4 className="font-bold text-xs sm:text-sm text-white leading-snug">

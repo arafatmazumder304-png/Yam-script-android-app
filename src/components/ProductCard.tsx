@@ -23,8 +23,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   const isInCart = cart.some(item => item.product.id === product.id);
 
+  const primary = settings.primaryColor || '#4f46e5';
+  const accent = settings.accentColor || '#06b6d4';
+  const surface = settings.surfaceColor || '#0f172a';
+  const radiusClass = settings.cardRadius === 'sharp' ? 'rounded-xl' : settings.cardRadius === 'soft' ? 'rounded-3xl' : 'rounded-2xl';
+  const btnRadiusClass = settings.cardRadius === 'sharp' ? 'rounded-lg' : 'rounded-xl';
+
   return (
-    <div className="group relative flex flex-col bg-slate-900/90 rounded-2xl border border-slate-800/80 hover:border-slate-700/80 hover:shadow-xl hover:shadow-blue-950/20 transition-all duration-300 overflow-hidden transform hover:-translate-y-1">
+    <div
+      style={{ backgroundColor: surface }}
+      className={`group relative flex flex-col ${radiusClass} border border-white/10 hover:border-white/25 hover:shadow-xl transition-all duration-300 overflow-hidden transform hover:-translate-y-1`}
+    >
       
       {/* Product Thumbnail Container */}
       <div 
@@ -37,19 +46,26 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           className="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
           referrerPolicy="no-referrer"
           loading="lazy"
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (!img.dataset.fallbackApplied) {
+              img.dataset.fallbackApplied = '1';
+              img.src = '/assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png';
+            }
+          }}
         />
 
         {/* Subtle Gradient Over Thumbnail */}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
 
-        {/* Discount Tag (Top Left - sleek text tag, not pill sandwich) */}
+        {/* Discount Tag */}
         {discountPercentage > 0 && (
           <div className="absolute top-2.5 left-2.5 bg-rose-600/90 backdrop-blur-xs text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-md font-mono tracking-wide shadow-xs">
             -{discountPercentage}%
           </div>
         )}
 
-        {/* Size / Variant Kicker (Top Right) */}
+        {/* Size / Variant Kicker */}
         <div className="absolute top-2.5 right-2.5 bg-slate-950/80 backdrop-blur-xs text-slate-300 text-[10px] sm:text-xs font-mono font-medium px-2 py-0.5 rounded-md border border-slate-800">
           {product.version}
         </div>
@@ -64,16 +80,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           className="absolute inset-0 m-auto w-10 h-10 rounded-full bg-slate-900/80 backdrop-blur-sm text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 border border-slate-700 shadow-lg hover:scale-110 active:scale-95"
           title="Quick View Details"
         >
-          <Eye className="w-5 h-5 text-blue-400" />
+          <Eye className="w-5 h-5" style={{ color: accent }} />
         </button>
       </div>
 
       {/* Product Body Information */}
       <div className="flex-1 p-3 sm:p-4 md:p-5 flex flex-col justify-between">
         <div>
-          {/* Unboxed Metadata with Typographic Separator */}
+          {/* Unboxed Metadata */}
           <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-400 mb-1.5 truncate">
-            <span className="text-cyan-400 font-medium truncate">{product.category}</span>
+            <span className="font-medium truncate" style={{ color: accent }}>{product.category}</span>
             <span aria-hidden="true" className="text-slate-600">·</span>
             <span className="flex items-center gap-0.5 text-amber-400 font-semibold font-mono shrink-0">
               <Star className="w-3 h-3 fill-amber-400 stroke-none" />
@@ -85,7 +101,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           {/* Product Name */}
           <h3 
             onClick={() => setActiveProductDetail(product)}
-            className="text-xs sm:text-sm md:text-base font-bold text-white group-hover:text-blue-400 transition-colors line-clamp-2 cursor-pointer leading-snug mb-1.5"
+            className="text-xs sm:text-sm md:text-base font-bold text-white transition-colors line-clamp-2 cursor-pointer leading-snug mb-1.5"
           >
             {product.name}
           </h3>
@@ -97,7 +113,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         </div>
 
         {/* Pricing & Actions */}
-        <div className="pt-2 sm:pt-3 border-t border-slate-800/80">
+        <div className="pt-2 sm:pt-3 border-t border-white/10">
           {/* Price baseline */}
           <div className="flex items-baseline gap-2 mb-3">
             <span className="font-mono text-sm sm:text-base md:text-lg font-extrabold text-white tabular-nums tracking-tight">
@@ -115,7 +131,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             <button
               type="button"
               onClick={() => setActiveProductDetail(product)}
-              className="w-full py-2 px-2 text-[11px] sm:text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700/80 rounded-xl transition-colors text-center truncate flex items-center justify-center gap-1"
+              className={`w-full py-2 px-2 text-[11px] sm:text-xs font-semibold text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 ${btnRadiusClass} transition-colors text-center truncate flex items-center justify-center gap-1`}
             >
               <Eye className="w-3.5 h-3.5 hidden sm:inline-block text-slate-400" />
               <span>Details</span>
@@ -127,7 +143,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 setCheckoutOptions(null);
                 setCheckoutItem(product);
               }}
-              className="w-full py-2 px-2 text-[11px] sm:text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-xl transition-all shadow-md shadow-blue-600/20 text-center truncate flex items-center justify-center gap-1 active:scale-95"
+              style={{ backgroundColor: primary }}
+              className={`w-full py-2 px-2 text-[11px] sm:text-xs font-bold text-white hover:brightness-110 ${btnRadiusClass} transition-all shadow-md text-center truncate flex items-center justify-center gap-1 active:scale-95`}
             >
               <ShoppingCart className="w-3.5 h-3.5" />
               <span>Order Now</span>

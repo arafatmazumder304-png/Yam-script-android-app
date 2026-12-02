@@ -4,16 +4,21 @@
 
 @layer base {
   :root {
-    --primary: #6366f1;
-    --primary-hover: #4f46e5;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
     --secondary: #0f172a;
-    --accent: #8b5cf6;
+    --accent: #06b6d4;
+    --bg-canvas: #080d1a;
+    --bg-surface: #0f172a;
+    --text-main: #f1f5f9;
+    --card-radius: 1rem;
+    --app-font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: #080d1a;
-    color: #f1f5f9;
+    font-family: var(--app-font);
+    background-color: var(--bg-canvas);
+    color: var(--text-main);
   }
 
   /* Custom scrollbar */

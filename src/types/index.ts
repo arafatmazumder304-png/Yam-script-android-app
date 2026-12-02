@@ -226,10 +226,19 @@ export interface WebsiteSettings {
   websiteDescription: string;
   logoText: string;
   logoSubtext: string;
+  logoUrl?: string;
+  showLogoImage?: boolean;
   faviconUrl: string;
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
+  backgroundColor?: string;
+  surfaceColor?: string;
+  textColor?: string;
+  fontFamily?: 'Plus Jakarta Sans' | 'Outfit' | 'Manrope' | 'DM Sans' | 'Playfair Display';
+  cardRadius?: 'sharp' | 'rounded' | 'soft';
+  gridColumns?: 2 | 3 | 4;
+  activeThemePreset?: string;
   currencySymbol: string; // '৳' or '$'
   currencyCode: string; // 'BDT' or 'USD'
   exchangeRate: number; // 1 USD in BDT
@@ -241,10 +250,21 @@ export interface WebsiteSettings {
   youtubeUrl?: string;
   copyrightText: string;
   noticeBoardEnabled: boolean;
+  heroEnabled?: boolean;
+  quickChannelsEnabled?: boolean;
+  featuredSectionEnabled?: boolean;
+  featuredSectionSubtitle?: string;
+  footerEnabled?: boolean;
   sliderAutoplaySpeed: number; // ms
   sliderTransition: 'slide' | 'fade';
   featuredSectionTitle: string;
   footerDescription: string;
+  footerNoticeHeadline?: string;
+  footerNoticeBody?: string;
+  footerSupportHours?: string;
+  heroQuickTagline?: string;
+  heroMockupTitle?: string;
+  heroMockupSubtext?: string;
 }
 
 export interface AdminActivityLog {

@@ -42,7 +42,18 @@ import {
   signOut,
   onAuthStateChanged,
   syncGoogleUserProfile,
-  updateFirestoreUserProfile
+  updateFirestoreUserProfile,
+  updateLocalAccountProfile,
+  registerWithEmailPassword,
+  loginWithEmailPassword,
+  resetAccountPassword,
+  changeUserPassword,
+  saveStoreConfigToFirestore,
+  saveStoreProductToFirestore,
+  saveStoreSliderToFirestore,
+  subscribeStoreConfig,
+  subscribeStoreProducts,
+  subscribeStoreSliders
 } from '../firebase';
 
 export interface CartItem {
@@ -74,17 +85,26 @@ export type ViewType =
 interface StoreContextType {
   currentUser: User | null;
   isFirebaseAuthLoading: boolean;
+  isManualAuthLoading: boolean;
   authError: string | null;
   clearAuthError: () => void;
   loginWithGoogle: () => Promise<boolean>;
-  updateUserProfile: (updates: { name?: string; phone?: string }) => Promise<void>;
-  login: (email: string, role?: UserRole) => void;
-  register: (name: string, email: string, phone: string) => void;
+  loginWithEmail: (email: string, password: string) => Promise<boolean>;
+  registerWithEmail: (params: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+  }) => Promise<boolean>;
+  sendPasswordReset: (email: string) => Promise<{ success: boolean; message: string }>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; message: string }>;
+  updateUserProfile: (updates: { name?: string; phone?: string; avatarUrl?: string }) => Promise<void>;
   logout: () => Promise<void>;
   switchRole: (role: UserRole) => void;
   
   settings: WebsiteSettings;
   updateSettings: (updates: Partial<WebsiteSettings>) => void;
+  resetSettings: () => void;
   
   notices: Notice[];
   addNotice: (notice: Omit<Notice, 'id'>) => void;
@@ -202,9 +222,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return null;
   });
 
-  const [settings, setSettings] = useState<WebsiteSettings>(() => 
-    loadFromStorage('settings', INITIAL_SETTINGS)
-  );
+  const [settings, setSettings] = useState<WebsiteSettings>(() => ({
+    ...INITIAL_SETTINGS,
+    ...loadFromStorage<Partial<WebsiteSettings>>('settings', INITIAL_SETTINGS),
+  }));
 
   const [notices, setNotices] = useState<Notice[]>(() => 
     loadFromStorage('notices', INITIAL_NOTICES)
@@ -269,6 +290,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [isFirebaseAuthLoading, setIsFirebaseAuthLoading] = useState<boolean>(false);
+  const [isManualAuthLoading, setIsManualAuthLoading] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
   const clearAuthError = () => setAuthError(null);
@@ -296,6 +318,63 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
 
     return () => unsubscribe();
+  }, []);
+
+  // Subscribe to public Firestore storefront settings, products & sliders for cross-device live sync
+  useEffect(() => {
+    const unsubConfig = subscribeStoreConfig((cloudConfig) => {
+      setSettings((prev) => ({
+        ...prev,
+        ...cloudConfig,
+      }));
+    });
+
+    const unsubProducts = subscribeStoreProducts((cloudItems) => {
+      if (cloudItems.length === 0) return;
+      setProducts((prev) => {
+        const map = new Map<string, Product>();
+        prev.forEach((p) => map.set(p.id, p));
+        cloudItems.forEach((item) => {
+          if (item.deleted) {
+            map.delete(item.id);
+          } else {
+            const { deleted: _d, ...cleanProd } = item;
+            void _d;
+            map.set(cleanProd.id, cleanProd);
+          }
+        });
+        const merged = Array.from(map.values());
+        // Preserve newly added cloud products at the top if not in initial list
+        const initialIds = new Set(INITIAL_PRODUCTS.map((p) => p.id));
+        const customNew = merged.filter((p) => !initialIds.has(p.id));
+        const baseList = merged.filter((p) => initialIds.has(p.id));
+        return [...customNew, ...baseList];
+      });
+    });
+
+    const unsubSliders = subscribeStoreSliders((cloudSliders) => {
+      if (cloudSliders.length === 0) return;
+      setSliders((prev) => {
+        const map = new Map<string, SliderItem>();
+        prev.forEach((s) => map.set(s.id, s));
+        cloudSliders.forEach((item) => {
+          if (item.deleted) {
+            map.delete(item.id);
+          } else {
+            const { deleted: _d, ...cleanSlide } = item;
+            void _d;
+            map.set(cleanSlide.id, cleanSlide);
+          }
+        });
+        return Array.from(map.values()).sort((a, b) => a.order - b.order);
+      });
+    });
+
+    return () => {
+      unsubConfig();
+      unsubProducts();
+      unsubSliders();
+    };
   }, []);
 
   // Sync to localStorage
@@ -368,14 +447,69 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
   }, []);
 
-  // Dynamic root CSS variable updates based on settings
+  // Dynamic root CSS variable, typography, background, and title updates based on settings
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      document.documentElement.style.setProperty('--primary', settings.primaryColor);
-      document.documentElement.style.setProperty('--accent', settings.accentColor);
-      document.documentElement.style.setProperty('--secondary', settings.secondaryColor);
+      const root = document.documentElement;
+      const radiusMap: Record<string, string> = {
+        sharp: '0.5rem',
+        rounded: '1rem',
+        soft: '1.5rem',
+      };
+      const fontMap: Record<string, string> = {
+        'Plus Jakarta Sans': "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+        'Outfit': "'Outfit', system-ui, -apple-system, sans-serif",
+        'Manrope': "'Manrope', system-ui, -apple-system, sans-serif",
+        'DM Sans': "'DM Sans', system-ui, -apple-system, sans-serif",
+        'Playfair Display': "'Playfair Display', Georgia, serif",
+      };
+
+      const bgCanvas = settings.backgroundColor || '#080d1a';
+      const bgSurface = settings.surfaceColor || '#0f172a';
+      const textMain = settings.textColor || '#f1f5f9';
+      const chosenFont = fontMap[settings.fontFamily || 'Plus Jakarta Sans'] || fontMap['Plus Jakarta Sans'];
+      const chosenRadius = radiusMap[settings.cardRadius || 'rounded'] || '1rem';
+
+      root.style.setProperty('--primary', settings.primaryColor);
+      root.style.setProperty('--accent', settings.accentColor);
+      root.style.setProperty('--secondary', settings.secondaryColor);
+      root.style.setProperty('--bg-canvas', bgCanvas);
+      root.style.setProperty('--bg-surface', bgSurface);
+      root.style.setProperty('--text-main', textMain);
+      root.style.setProperty('--card-radius', chosenRadius);
+      root.style.setProperty('--app-font', chosenFont);
+
+      document.body.style.fontFamily = chosenFont;
+      document.body.style.backgroundColor = bgCanvas;
+      document.body.style.color = textMain;
+
+      if (settings.websiteName) {
+        document.title = `${settings.websiteName} – ${settings.logoSubtext || 'Trending Apparel & Accessories'}`;
+      }
+
+      if (settings.faviconUrl) {
+        let link = document.querySelector("link[rel~='icon']") as HTMLLinkElement | null;
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'icon';
+          document.head.appendChild(link);
+        }
+        link.href = settings.faviconUrl;
+      }
     }
-  }, [settings.primaryColor, settings.accentColor, settings.secondaryColor]);
+  }, [
+    settings.primaryColor,
+    settings.accentColor,
+    settings.secondaryColor,
+    settings.backgroundColor,
+    settings.surfaceColor,
+    settings.textColor,
+    settings.fontFamily,
+    settings.cardRadius,
+    settings.websiteName,
+    settings.logoSubtext,
+    settings.faviconUrl,
+  ]);
 
   // Auth operations
   const loginWithGoogle = async (): Promise<boolean> => {
@@ -420,54 +554,102 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
-  const updateUserProfile = async (updates: { name?: string; phone?: string }) => {
+  const loginWithEmail = async (email: string, password: string): Promise<boolean> => {
+    setAuthError(null);
+    setIsManualAuthLoading(true);
+    try {
+      const signedInUser = await loginWithEmailPassword({ email, password });
+      setCurrentUser(signedInUser);
+      setIsAuthModalOpen(false);
+      return true;
+    } catch (error: any) {
+      setAuthError(error?.message || 'Unable to sign in. Please check your credentials.');
+      return false;
+    } finally {
+      setIsManualAuthLoading(false);
+    }
+  };
+
+  const registerWithEmail = async (params: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+  }): Promise<boolean> => {
+    setAuthError(null);
+    setIsManualAuthLoading(true);
+    try {
+      const registeredUser = await registerWithEmailPassword(params);
+      setCurrentUser(registeredUser);
+      setIsAuthModalOpen(false);
+      return true;
+    } catch (error: any) {
+      setAuthError(error?.message || 'Unable to create account right now. Please try again.');
+      return false;
+    } finally {
+      setIsManualAuthLoading(false);
+    }
+  };
+
+  const sendPasswordReset = async (
+    email: string
+  ): Promise<{ success: boolean; message: string }> => {
+    setAuthError(null);
+    setIsManualAuthLoading(true);
+    try {
+      const message = await resetAccountPassword(email);
+      return { success: true, message };
+    } catch (error: any) {
+      return {
+        success: false,
+        message: error?.message || 'Unable to reset password right now.',
+      };
+    } finally {
+      setIsManualAuthLoading(false);
+    }
+  };
+
+  const changePassword = async (
+    currentPassword: string,
+    newPassword: string
+  ): Promise<{ success: boolean; message: string }> => {
+    if (!currentUser?.email) {
+      return { success: false, message: 'No signed-in email found.' };
+    }
+    try {
+      await changeUserPassword(currentUser.email, currentPassword, newPassword);
+      return { success: true, message: 'Password updated successfully.' };
+    } catch (error: any) {
+      return {
+        success: false,
+        message: error?.message || 'Could not update password.',
+      };
+    }
+  };
+
+  const updateUserProfile = async (updates: { name?: string; phone?: string; avatarUrl?: string }) => {
     if (!currentUser) return;
+    const cleanAvatar =
+      typeof updates.avatarUrl === 'string' && updates.avatarUrl.trim() && !updates.avatarUrl.startsWith('data:')
+        ? updates.avatarUrl.trim()
+        : undefined;
     const nextUser: User = {
       ...currentUser,
       ...(updates.name !== undefined && updates.name.trim() ? { name: updates.name.trim() } : {}),
       ...(updates.phone !== undefined ? { phone: updates.phone.trim() } : {}),
+      ...(cleanAvatar ? { avatarUrl: cleanAvatar } : {}),
     };
     setCurrentUser(nextUser);
+    updateLocalAccountProfile(currentUser.id, currentUser.email, {
+      ...updates,
+      avatarUrl: cleanAvatar,
+    });
     if (auth.currentUser && auth.currentUser.uid === currentUser.id) {
-      await updateFirestoreUserProfile(currentUser.id, updates);
-    }
-  };
-
-  const login = (email: string, role: UserRole = 'customer') => {
-    if (
-      role === 'admin' || 
-      email.toLowerCase() === 'arafatmazumder304@gmail.com' ||
-      email.toLowerCase() === 'sadiya84999@gmail.com' ||
-      email.toLowerCase().includes('admin')
-    ) {
-      setCurrentUser(INITIAL_ADMIN_USER);
-    } else {
-      setCurrentUser({
-        id: 'usr-' + Date.now(),
-        name: email.split('@')[0],
-        email,
-        phone: '01915985602',
-        role: 'customer',
-        avatarUrl: '/default_user_pfp.jpeg',
-        createdAt: new Date().toISOString().split('T')[0],
+      await updateFirestoreUserProfile(currentUser.id, {
+        ...updates,
+        avatarUrl: cleanAvatar,
       });
     }
-    setIsAuthModalOpen(false);
-  };
-
-  const register = (name: string, email: string, phone: string) => {
-    const newUser: User = {
-      id: 'usr-' + Date.now(),
-      name,
-      email,
-      phone,
-      role: 'customer',
-      avatarUrl: '/default_user_pfp.jpeg',
-      walletBalance: 1000,
-      createdAt: new Date().toISOString().split('T')[0],
-    };
-    setCurrentUser(newUser);
-    setIsAuthModalOpen(false);
   };
 
   const logout = async () => {
@@ -492,8 +674,22 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Settings
   const updateSettings = (updates: Partial<WebsiteSettings>) => {
-    setSettings(prev => ({ ...prev, ...updates }));
-    logAdminActivity('Settings Updated', `Modified website configurations`);
+    setSettings(prev => {
+      const next = { ...prev, ...updates };
+      void saveStoreConfigToFirestore(next).catch((err) => {
+        console.warn('Cloud settings sync skipped/failed:', err);
+      });
+      return next;
+    });
+    logAdminActivity('Settings Updated', `Modified website design & storefront configurations`);
+  };
+
+  const resetSettings = () => {
+    setSettings(INITIAL_SETTINGS);
+    void saveStoreConfigToFirestore(INITIAL_SETTINGS).catch((err) => {
+      console.warn('Cloud settings reset sync skipped/failed:', err);
+    });
+    logAdminActivity('Theme Reset', 'Restored default website design and storefront settings');
   };
 
   const logAdminActivity = (action: string, details: string) => {
@@ -529,16 +725,34 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const addSlider = (slider: Omit<SliderItem, 'id'>) => {
     const newSlider: SliderItem = { ...slider, id: 'slider-' + Date.now() };
     setSliders(prev => [...prev, newSlider]);
+    void saveStoreSliderToFirestore(newSlider).catch((err) => {
+      console.warn('Cloud slider create sync skipped/failed:', err);
+    });
     logAdminActivity('Slider Created', `Created slide: "${slider.title}"`);
   };
 
   const updateSlider = (id: string, updates: Partial<SliderItem>) => {
-    setSliders(prev => prev.map(s => s.id === id ? { ...s, ...updates } : s));
+    setSliders(prev => prev.map(s => {
+      if (s.id === id) {
+        const nextSlide = { ...s, ...updates };
+        void saveStoreSliderToFirestore(nextSlide).catch((err) => {
+          console.warn('Cloud slider update sync skipped/failed:', err);
+        });
+        return nextSlide;
+      }
+      return s;
+    }));
     logAdminActivity('Slider Updated', `Updated slide ID: ${id}`);
   };
 
   const deleteSlider = (id: string) => {
+    const target = sliders.find(s => s.id === id);
     setSliders(prev => prev.filter(s => s.id !== id));
+    if (target) {
+      void saveStoreSliderToFirestore({ ...target, deleted: true }).catch((err) => {
+        console.warn('Cloud slider delete sync skipped/failed:', err);
+      });
+    }
     logAdminActivity('Slider Deleted', `Removed slide ID: ${id}`);
   };
 
@@ -546,17 +760,34 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const addProduct = (prodData: Omit<Product, 'id'>) => {
     const newProduct: Product = { ...prodData, id: 'prod-' + Date.now() };
     setProducts(prev => [newProduct, ...prev]);
+    void saveStoreProductToFirestore(newProduct).catch((err) => {
+      console.warn('Cloud product create sync skipped/failed:', err);
+    });
     logAdminActivity('Product Created', `Added product "${newProduct.name}" in category ${newProduct.category}`);
   };
 
   const updateProduct = (id: string, updates: Partial<Product>) => {
-    setProducts(prev => prev.map(p => p.id === id ? { ...p, ...updates } : p));
+    setProducts(prev => prev.map(p => {
+      if (p.id === id) {
+        const nextProd = { ...p, ...updates };
+        void saveStoreProductToFirestore(nextProd).catch((err) => {
+          console.warn('Cloud product update sync skipped/failed:', err);
+        });
+        return nextProd;
+      }
+      return p;
+    }));
     logAdminActivity('Product Updated', `Updated product details for ID: ${id}`);
   };
 
   const deleteProduct = (id: string) => {
     const prod = products.find(p => p.id === id);
     setProducts(prev => prev.filter(p => p.id !== id));
+    if (prod) {
+      void saveStoreProductToFirestore({ ...prod, deleted: true }).catch((err) => {
+        console.warn('Cloud product delete sync skipped/failed:', err);
+      });
+    }
     logAdminActivity('Product Deleted', `Removed product: "${prod?.name || id}"`);
   };
 
@@ -564,8 +795,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setProducts(prev => prev.map(p => {
       if (p.id === id) {
         const nextState = !p.published;
+        const nextProd = { ...p, published: nextState };
+        void saveStoreProductToFirestore(nextProd).catch((err) => {
+          console.warn('Cloud product publish sync skipped/failed:', err);
+        });
         logAdminActivity('Product Status Changed', `${p.name} is now ${nextState ? 'Published' : 'Unpublished'}`);
-        return { ...p, published: nextState };
+        return nextProd;
       }
       return p;
     }));
@@ -1008,16 +1243,20 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     <StoreContext.Provider value={{
       currentUser,
       isFirebaseAuthLoading,
+      isManualAuthLoading,
       authError,
       clearAuthError,
       loginWithGoogle,
+      loginWithEmail,
+      registerWithEmail,
+      sendPasswordReset,
+      changePassword,
       updateUserProfile,
-      login,
-      register,
       logout,
       switchRole,
       settings,
       updateSettings,
+      resetSettings,
       notices,
       addNotice,
       updateNotice,

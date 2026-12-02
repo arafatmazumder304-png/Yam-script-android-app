@@ -23,10 +23,19 @@ export const INITIAL_SETTINGS: WebsiteSettings = {
   websiteDescription: 'Curated modern fashion e-commerce store featuring trending streetwear, luxury ethnic & western apparel, limited-edition sneakers, watches, and accessories with fast doorstep delivery.',
   logoText: 'YAM',
   logoSubtext: 'FASHION STORE',
+  logoUrl: '/assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png',
+  showLogoImage: true,
   faviconUrl: '/favicon.ico',
-  primaryColor: '#2563eb', // royal blue
+  primaryColor: '#4f46e5', // vibrant indigo
   secondaryColor: '#0f172a', // deep navy
   accentColor: '#06b6d4', // cyan
+  backgroundColor: '#080d1a',
+  surfaceColor: '#0f172a',
+  textColor: '#f1f5f9',
+  fontFamily: 'Plus Jakarta Sans',
+  cardRadius: 'rounded',
+  gridColumns: 4,
+  activeThemePreset: 'obsidian-indigo',
   currencySymbol: '৳',
   currencyCode: 'BDT',
   exchangeRate: 120,
@@ -38,10 +47,21 @@ export const INITIAL_SETTINGS: WebsiteSettings = {
   youtubeUrl: 'https://youtube.com/@yamfashionstore',
   copyrightText: '© 2026 YAM Fashion Store. All rights reserved. Crafted for modern style & everyday confidence.',
   noticeBoardEnabled: true,
+  heroEnabled: true,
+  quickChannelsEnabled: true,
+  featuredSectionEnabled: true,
+  featuredSectionSubtitle: 'Explore limited drops, curated seasonal looks & express nationwide delivery.',
+  footerEnabled: true,
   sliderAutoplaySpeed: 5000,
   sliderTransition: 'slide',
   featuredSectionTitle: 'Trending Fashion & Curated Apparel',
   footerDescription: 'YAM Fashion is your trusted destination for trending streetwear, designer ethnic wear, chunky sneakers, watches, and luxury accessories across Bangladesh with express 24-48h doorstep delivery.',
+  footerNoticeHeadline: 'কোন সমস্যায় পড়লে হোয়াটসঅ্যাপ এ যোগাযোগ করবেন। তাহলে দ্রুত সমাধান পেয়ে যাবেন।',
+  footerNoticeBody: 'সাইজ, কালার বা ডেলিভারি সংক্রান্ত যেকোনো প্রয়োজনে হোয়াটসঅ্যাপ এ যোগাযোগ করবেন। তাহলে দ্রুত সমাধান পেয়ে যাবেন।',
+  footerSupportHours: 'সকাল ৮টা থেকে রাত ১২টা',
+  heroQuickTagline: 'সারা দেশে ২৪-৪৮ ঘণ্টায় হোম ডেলিভারি',
+  heroMockupTitle: 'EXPRESS FASHION DELIVERY',
+  heroMockupSubtext: 'ট্রেন্ডিং স্ট্রিটওয়্যার, কুর্তি, স্নিকার্স ও ঘড়ি — ১০০% অরিজিনাল কোয়ালিটি গ্যারান্টি',
 };
 
 export const INITIAL_NOTICES: Notice[] = [

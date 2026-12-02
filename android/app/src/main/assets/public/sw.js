@@ -87,7 +87,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "dd405cea42e2486063c97d73b94fd353"
   }, {
     "url": "index.html",
-    "revision": "e11e677760ccd7d8f91782f7eb19caa6"
+    "revision": "4074f59a95d6a9d86ff8e94b72db1d62"
   }, {
     "url": "icon.svg",
     "revision": "b6d1e8694b5d5489be8a98944f67620b"
@@ -119,10 +119,10 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/luxury_watch_accessories_1795623237867-DBuNZhV1.jpg",
     "revision": null
   }, {
-    "url": "assets/index-DyOZlp7w.css",
+    "url": "assets/index-Ky8d1Itp.js",
     "revision": null
   }, {
-    "url": "assets/index-D08nGaLt.js",
+    "url": "assets/index-C7EO6uuB.css",
     "revision": null
   }, {
     "url": "assets/fashion_hero_lookbook_1795623236431-BDOifok7.jpg",
@@ -132,6 +132,9 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": null
   }, {
     "url": "assets/aistudio/Tech_Web_World_Esports_Emblem_755857cc.png",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/Screenshot_20261128-234903_e8a9ce45.png",
     "revision": null
   }, {
     "url": "assets/aistudio/Screenshot_20261128-233118_a105597d.png",
@@ -174,6 +177,9 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": null
   }, {
     "url": "assets/aistudio/Screenshot_20261104-213940_2_a2e9ed5c.jpg",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/3000-ic5dn3hnrkz3cdjephwwf.preview-blink.com-1790440131779_e09ca1a9.webp",
     "revision": null
   }, {
     "url": "apple-touch-icon.png",

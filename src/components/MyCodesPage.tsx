@@ -151,6 +151,13 @@ export const MyCodesPage: React.FC = () => {
                         alt={purchase.productName}
                         className="w-13 h-13 rounded-2xl object-cover shrink-0 border border-slate-800"
                         referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          const img = e.currentTarget;
+                          if (!img.dataset.fallbackApplied) {
+                            img.dataset.fallbackApplied = '1';
+                            img.src = defaultFashionImg;
+                          }
+                        }}
                       />
                       <div>
                         <div className="flex items-center gap-2">

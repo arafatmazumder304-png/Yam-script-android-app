@@ -24,14 +24,19 @@ export const BottomNavBar: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const primary = settings.primaryColor || '#4f46e5';
+  const accent = settings.accentColor || '#06b6d4';
+  const canvasBg = settings.backgroundColor || '#080d1a';
+
   return (
     <>
-      {/* FLOATING LIVE HEADPHONES SUPPORT BUTTON (Exact as in screenshot) */}
+      {/* FLOATING LIVE HEADPHONES SUPPORT BUTTON */}
       <div className="fixed bottom-20 right-4 sm:right-8 z-40 select-none">
         <button
           type="button"
           onClick={() => setIsSupportOpen(!isSupportOpen)}
-          className="relative w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-indigo-600 via-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-xl shadow-indigo-600/40 hover:scale-110 active:scale-95 transition-all ring-4 ring-indigo-500/20 border border-indigo-400/30"
+          style={{ background: `linear-gradient(135deg, ${primary}, ${accent})` }}
+          className="relative w-13 h-13 sm:w-14 sm:h-14 rounded-full text-white flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-all ring-4 ring-white/10 border border-white/20"
           aria-label="Instant Helpline Support"
           title="Instant 24/7 Helpline"
         >
@@ -42,10 +47,10 @@ export const BottomNavBar: React.FC = () => {
 
         {/* Support Flyout Modal */}
         {isSupportOpen && (
-          <div className="absolute bottom-16 right-0 w-72 bg-slate-950 border border-indigo-500/40 rounded-2xl shadow-2xl p-4 space-y-3 animate-in fade-in slide-in-from-bottom-2">
+          <div className="absolute bottom-16 right-0 w-72 bg-slate-950 border border-white/15 rounded-2xl shadow-2xl p-4 space-y-3 animate-in fade-in slide-in-from-bottom-2">
             <div className="flex items-center justify-between border-b border-slate-800 pb-2">
               <div className="flex items-center gap-2">
-                <Headphones className="w-4 h-4 text-indigo-400" />
+                <Headphones className="w-4 h-4" style={{ color: accent }} />
                 <span className="font-bold text-xs text-white">Live Support Desk</span>
               </div>
               <button 
@@ -84,16 +89,20 @@ export const BottomNavBar: React.FC = () => {
         )}
       </div>
 
-      {/* FIXED BOTTOM APP BAR: Home, My Orders, App [Center raised], My Codes, My Account */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/80 shadow-2xl py-1.5 px-2 sm:px-6">
+      {/* FIXED BOTTOM APP BAR */}
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-40 backdrop-blur-md border-t border-white/10 shadow-2xl py-1.5 px-2 sm:px-6"
+        style={{ backgroundColor: `${canvasBg}f2` }}
+      >
         <div className="max-w-md sm:max-w-xl mx-auto flex items-center justify-between relative">
           
           {/* 1. Home */}
           <button
             type="button"
             onClick={() => navigateTo('home')}
+            style={currentView === 'home' ? { color: accent } : undefined}
             className={`flex-1 flex flex-col items-center justify-center py-1 transition-colors ${
-              currentView === 'home' ? 'text-indigo-400 font-bold' : 'text-slate-400 hover:text-white'
+              currentView === 'home' ? 'font-bold' : 'text-slate-400 hover:text-white'
             }`}
           >
             <Home className="w-5 h-5 mb-0.5" />
@@ -104,8 +113,9 @@ export const BottomNavBar: React.FC = () => {
           <button
             type="button"
             onClick={() => navigateTo('my_orders')}
+            style={currentView === 'my_orders' ? { color: accent } : undefined}
             className={`flex-1 flex flex-col items-center justify-center py-1 transition-colors ${
-              currentView === 'my_orders' ? 'text-indigo-400 font-bold' : 'text-slate-400 hover:text-white'
+              currentView === 'my_orders' ? 'font-bold' : 'text-slate-400 hover:text-white'
             }`}
           >
             <ShoppingBag className="w-5 h-5 mb-0.5" />
@@ -116,20 +126,22 @@ export const BottomNavBar: React.FC = () => {
           <button
             type="button"
             onClick={() => navigateTo('my_codes')}
+            style={currentView === 'my_codes' ? { color: accent } : undefined}
             className={`flex-1 flex flex-col items-center justify-center py-1 transition-colors ${
-              currentView === 'my_codes' ? 'text-indigo-400 font-bold' : 'text-slate-400 hover:text-white'
+              currentView === 'my_codes' ? 'font-bold' : 'text-slate-400 hover:text-white'
             }`}
           >
             <FileCode className="w-5 h-5 mb-0.5" />
             <span className="text-[10px] tracking-tight">Vouchers</span>
           </button>
 
-          {/* 5. My Account */}
+          {/* 4. My Account */}
           <button
             type="button"
             onClick={() => navigateTo('customer_dashboard')}
+            style={currentView === 'customer_dashboard' ? { color: accent } : undefined}
             className={`flex-1 flex flex-col items-center justify-center py-1 transition-colors ${
-              currentView === 'customer_dashboard' ? 'text-indigo-400 font-bold' : 'text-slate-400 hover:text-white'
+              currentView === 'customer_dashboard' ? 'font-bold' : 'text-slate-400 hover:text-white'
             }`}
           >
             <User className="w-5 h-5 mb-0.5" />
